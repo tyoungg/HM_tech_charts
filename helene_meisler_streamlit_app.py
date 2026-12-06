@@ -9,26 +9,51 @@ from scipy.signal import find_peaks
 
 # --- PAGE CONFIGURATION ---
 st.set_page_config(
-    page_title="Technical Stock Analysis & Strict Pattern Studio",
+    page_title="Technical Stock Analysis Studio",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# --- TITLE & HEADER ---
-st.title("📈 Technical Stock Analysis & Strict Pattern Studio")
-st.markdown("""
-*Interactive Candlestick Charting with **Strict Geometric Pattern Recognition** (Head & Shoulders, Double Tops/Bottoms, Cup & Handle), Clean Minimal Annotations, and Stock List Uploads.*
-""")
+# --- STOCK NAME LOOKUP HELPER ---
+@st.cache_data
+def get_stock_name(symbol):
+    """Retrieves full company / fund name for a ticker symbol."""
+    symbol = symbol.upper().strip()
+    fallback_names = {
+        "SPY": "SPDR S&P 500 ETF Trust",
+        "QQQ": "Invesco QQQ Trust",
+        "IWM": "iShares Russell 2000 ETF",
+        "XLF": "Financial Select Sector SPDR Fund",
+        "XLE": "Energy Select Sector SPDR Fund",
+        "XLK": "Technology Select Sector SPDR Fund",
+        "AAPL": "Apple Inc.",
+        "MSFT": "Microsoft Corporation",
+        "NVDA": "NVIDIA Corporation",
+        "AMZN": "Amazon.com Inc.",
+        "GOOGL": "Alphabet Inc.",
+        "TSLA": "Tesla, Inc.",
+        "META": "Meta Platforms, Inc.",
+        "AMD": "Advanced Micro Devices, Inc.",
+        "BRK.B": "Berkshire Hathaway Inc.",
+        "JPM": "JPMorgan Chase & Co.",
+        "V": "Visa Inc.",
+    }
+    if symbol in fallback_names:
+        return fallback_names[symbol]
+    
+    try:
+        import yfinance as yf
+        t = yf.Ticker(symbol)
+        info = t.info
+        name = info.get('longName') or info.get('shortName')
+        if name:
+            return name
+    except Exception:
+        pass
+    return f"{symbol} Stock"
 
-# --- SIDEBAR: DATA INPUT & SETTINGS ---
-st.sidebar.header("⚙️ Data Input & Settings")
-
-data_source = st.sidebar.radio(
-    "Select Input Method",
-    ["Ticker Lookup (yfinance)", "Upload Stock Symbol List (CSV/TXT)", "Paste Stock Symbols", "Demo Stock Data"]
-)
-
+# --- SAMPLE DATA GENERATOR ---
 @st.cache_data
 def get_sample_ohlcv(days=250, symbol="SPY"):
     dates = pd.date_range(end=datetime.date.today(), periods=days, freq='B')
@@ -54,6 +79,7 @@ def get_sample_ohlcv(days=250, symbol="SPY"):
 
 def fetch_live_stock_data(symbol, days):
     """Fetches live stock data directly via yfinance without caching."""
+    stock_name = get_stock_name(symbol)
     try:
         import yfinance as yf
         raw_data = yf.download(symbol, period=f"{days*2}d", interval="1d", progress=False)
@@ -61,26 +87,40 @@ def fetch_live_stock_data(symbol, days):
             if isinstance(raw_data.columns, pd.MultiIndex):
                 raw_data.columns = raw_data.columns.get_level_values(0)
             df = raw_data.tail(days).reset_index()
-            return df
+            return df, stock_name
     except Exception:
         pass
-    return get_sample_ohlcv(days, symbol)
+    return get_sample_ohlcv(days, symbol), stock_name
+
+
+# --- TITLE & HEADER ---
+st.title("📈 Technical Stock Analysis Studio")
+st.markdown("*Modular, custom-configurable technical charting with clean toggle controls.*")
+
+# --- SIDEBAR: DATA INPUT & SETTINGS ---
+st.sidebar.header("⚙️ Data Input & Symbol Setup")
+
+data_source = st.sidebar.radio(
+    "Select Input Method",
+    ["Ticker Lookup (yfinance)", "Upload Stock Symbol List (CSV/TXT)", "Paste Stock Symbols", "Demo Stock Data"]
+)
 
 df_stock = None
-ticker_name = "SPY"
+ticker_symbol = "SPY"
+full_stock_name = "SPDR S&P 500 ETF Trust"
 
 # Sidebar Input Logic
 if data_source == "Ticker Lookup (yfinance)":
     col_t1, col_t2 = st.sidebar.columns(2)
     with col_t1:
-        ticker_input = st.text_input("Ticker Symbol", value="SPY").upper()
+        ticker_input = st.sidebar.text_input("Ticker Symbol", value="SPY").upper().strip()
     with col_t2:
-        timeframe = st.selectbox("Timeframe", ["3 Months", "6 Months", "1 Year", "2 Years", "5 Years"], index=2)
+        timeframe = st.sidebar.selectbox("Timeframe", ["3 Months", "6 Months", "1 Year", "2 Years", "5 Years"], index=2)
     
     days_map = {"3 Months": 65, "6 Months": 125, "1 Year": 250, "2 Years": 500, "5 Years": 1250}
     num_days = days_map[timeframe]
-    ticker_name = ticker_input
-    df_stock = fetch_live_stock_data(ticker_input, num_days)
+    ticker_symbol = ticker_input
+    df_stock, full_stock_name = fetch_live_stock_data(ticker_input, num_days)
 
 elif data_source == "Upload Stock Symbol List (CSV/TXT)":
     uploaded_file = st.sidebar.file_uploader("Upload Tickers File (.csv, .txt)", type=["csv", "txt"])
@@ -93,14 +133,14 @@ elif data_source == "Upload Stock Symbol List (CSV/TXT)":
         tickers = list(dict.fromkeys(tickers))
         if tickers:
             selected_ticker = st.sidebar.selectbox("Select Ticker from Uploaded File", tickers)
-            ticker_name = selected_ticker
-            df_stock = fetch_live_stock_data(selected_ticker, num_days)
+            ticker_symbol = selected_ticker
+            df_stock, full_stock_name = fetch_live_stock_data(selected_ticker, num_days)
         else:
             st.sidebar.error("No valid ticker symbols found in uploaded file.")
-            df_stock = get_sample_ohlcv(num_days, "SPY")
+            df_stock, full_stock_name = fetch_live_stock_data("SPY", num_days)
     else:
         st.sidebar.info("Upload a text/CSV file containing stock symbols (e.g., SPY, QQQ, AAPL).")
-        df_stock = get_sample_ohlcv(num_days, "SPY")
+        df_stock, full_stock_name = fetch_live_stock_data("SPY", num_days)
 
 elif data_source == "Paste Stock Symbols":
     pasted_text = st.sidebar.text_area("Paste Tickers (comma or newline separated)", value="SPY, QQQ, AAPL, NVDA", height=100)
@@ -111,52 +151,55 @@ elif data_source == "Paste Stock Symbols":
     tickers = list(dict.fromkeys(tickers))
     if tickers:
         selected_ticker = st.sidebar.selectbox("Select Ticker", tickers)
-        ticker_name = selected_ticker
-        df_stock = fetch_live_stock_data(selected_ticker, num_days)
+        ticker_symbol = selected_ticker
+        df_stock, full_stock_name = fetch_live_stock_data(selected_ticker, num_days)
     else:
-        df_stock = get_sample_ohlcv(250, "SPY")
+        df_stock, full_stock_name = fetch_live_stock_data("SPY", 250)
 
 else:
-    df_stock = get_sample_ohlcv(250, "SPY")
-    ticker_name = "SPY (Demo)"
+    df_stock, full_stock_name = fetch_live_stock_data("SPY", 250)
+    ticker_symbol = "SPY"
 
 # Download Template Section
 sample_tickers_csv = "Ticker\nSPY\nQQQ\nAAPL\nNVDA\nMSFT\nAMZN\nGOOGL\nTSLA\n"
 st.sidebar.markdown("---")
-st.sidebar.markdown("### 📥 Sample Stock Tickers Template")
 st.sidebar.download_button(
-    label="Download Sample Tickers CSV",
+    label="📥 Download Sample Tickers CSV",
     data=sample_tickers_csv,
     file_name="sample_stock_tickers.csv",
-    mime="text/csv",
-    help="Download this template CSV containing a list of stock symbols for uploading."
+    mime="text/csv"
 )
 
-# --- CHART CONTROLS ---
+# --- SIDEBAR: MODULAR TOGGLES (ALL OPTIONAL FOR CLEAN CHART) ---
 st.sidebar.markdown("---")
-st.sidebar.header("🎯 Indicator & Strict Pattern Controls")
+st.sidebar.header("🎨 Visual Elements (Toggle ON/OFF)")
 
-selected_mas = st.sidebar.multiselect(
-    "Moving Averages",
-    ["20 SMA (Short-term)", "50 SMA (Medium-term)", "200 SMA (Long-term)"],
-    default=["20 SMA (Short-term)", "50 SMA (Medium-term)"]
-)
+with st.sidebar.expander("📊 Main Chart Style", expanded=True):
+    chart_type = st.radio("Price Style", ["Candlesticks", "Line Chart (Close)"], index=0)
 
-show_bb = st.sidebar.checkbox("Show Bollinger Bands (20 SMA, 2 StdDev)", value=True)
-show_volume = st.sidebar.checkbox("Show Volume Subplot", value=True)
-show_rsi = st.sidebar.checkbox("Show RSI Subplot (14-period)", value=True)
-show_macd = st.sidebar.checkbox("Show MACD Subplot (12, 26, 9)", value=False)
-show_strict_patterns = st.sidebar.checkbox("Enable Strict Pattern Recognition", value=True)
-show_sr_levels = st.sidebar.checkbox("Show Support & Resistance Lines", value=True)
+with st.sidebar.expander("📈 Moving Averages & Bands", expanded=True):
+    show_sma20 = st.checkbox("20 SMA (Short-term, Orange)", value=False)
+    show_sma50 = st.checkbox("50 SMA (Medium-term, Blue)", value=False)
+    show_sma200 = st.checkbox("200 SMA (Long-term, Purple)", value=False)
+    show_bb = st.checkbox("Bollinger Bands (20 SMA, 2 StdDev)", value=False)
+
+with st.sidebar.expander("📐 Technical Levels & Patterns", expanded=True):
+    show_sr_levels = st.checkbox("Support & Resistance Lines", value=False)
+    show_strict_patterns = st.checkbox("Strict Pattern Markers (LS, H, RS, DT, DB)", value=False)
+    show_necklines = st.checkbox("Pattern Necklines", value=False)
+
+with st.sidebar.expander("📉 Subplots", expanded=True):
+    show_volume = st.checkbox("Volume Subplot", value=False)
+    show_rsi = st.checkbox("RSI Subplot (14-period)", value=False)
+    show_macd = st.checkbox("MACD Subplot (12, 26, 9)", value=False)
+
+with st.sidebar.expander("📋 Page Elements", expanded=False):
+    show_metrics = st.checkbox("Show Summary Metric Cards", value=True)
+    show_data_table = st.checkbox("Show Raw Data Table Expander", value=True)
 
 
 # --- STRICT GEOMETRIC PATTERN RECOGNITION ENGINE ---
 def detect_strict_patterns(df):
-    """
-    Evaluates price action against strict geometric technical analysis rules.
-    Eliminates messy/overlapping text blocks in favor of minimal, elegant markers (LS, H, RS, DT, DB).
-    Enforces strict ratio constraints to avoid false pattern calls.
-    """
     patterns = []
     if len(df) < 40:
         return patterns
@@ -165,16 +208,10 @@ def detect_strict_patterns(df):
     lows = df['Low'].values
     dates = df['Date'].values
 
-    # Peak & Trough Isolation with distance window
     peak_indices, _ = find_peaks(highs, distance=8, prominence=highs.mean() * 0.012)
     trough_indices, _ = find_peaks(-lows, distance=8, prominence=lows.mean() * 0.012)
 
     # A. STRICT HEAD & SHOULDERS TOP
-    # Criteria:
-    # 1. 3 consecutive prominent peaks (p1=LS, p2=H, p3=RS)
-    # 2. H > LS * 1.015 and H > RS * 1.015 (Head strictly higher by >1.5%)
-    # 3. |LS - RS| / LS < 0.04 (Shoulder heights within 4% symmetry)
-    # 4. Clear intervening troughs forming a neckline
     for i in range(len(peak_indices) - 2):
         p1, p2, p3 = peak_indices[i], peak_indices[i+1], peak_indices[i+2]
         h1, h2, h3 = highs[p1], highs[p2], highs[p3]
@@ -227,7 +264,7 @@ def detect_strict_patterns(df):
                     ]
                 })
 
-    # D. STRICT DOUBLE BOTTOM (W-BOTTOM)
+    # D. STRICT DOUBLE BOTTOM
     for i in range(len(trough_indices) - 1):
         t1, t2 = trough_indices[i], trough_indices[i+1]
         l1, l2 = lows[t1], lows[t2]
@@ -245,7 +282,7 @@ def detect_strict_patterns(df):
     return patterns
 
 
-# --- DATA PROCESSING & RENDERING ---
+# --- MAIN DISPLAY & CHART RENDERING ---
 if df_stock is not None and not df_stock.empty:
     col_mapping = {col: col.capitalize() for col in df_stock.columns}
     df_stock = df_stock.rename(columns=col_mapping)
@@ -254,7 +291,7 @@ if df_stock is not None and not df_stock.empty:
     missing_cols = [c for c in required_cols if c not in df_stock.columns]
     
     if missing_cols:
-        st.error(f"Missing columns: {', '.join(missing_cols)}")
+        st.error(f"Missing required columns: {', '.join(missing_cols)}")
     else:
         df_stock['Date'] = pd.to_datetime(df_stock['Date'])
         df_stock = df_stock.sort_values('Date').reset_index(drop=True)
@@ -284,8 +321,11 @@ if df_stock is not None and not df_stock.empty:
         df_stock['MACD_Signal'] = df_stock['MACD'].ewm(span=9, adjust=False).mean()
         df_stock['MACD_Hist'] = df_stock['MACD'] - df_stock['MACD_Signal']
 
-        # Subplot Layout Config
-        subplots_config = [("price", f"{ticker_name} - Price & Strict Technical Annotations")]
+        # Prominent Stock Header
+        st.subheader(f"📍 {full_stock_name} ({ticker_symbol})")
+
+        # Dynamic Subplot Setup
+        subplots_config = [("price", f"{full_stock_name} ({ticker_symbol}) Price Action")]
         if show_rsi:
             subplots_config.append(("rsi", "RSI (14)"))
         if show_macd:
@@ -311,17 +351,24 @@ if df_stock is not None and not df_stock.empty:
             subplot_titles=titles
         )
 
-        # Main Candlestick Chart
-        fig.add_trace(go.Candlestick(
-            x=df_stock['Date'],
-            open=df_stock['Open'],
-            high=df_stock['High'],
-            low=df_stock['Low'],
-            close=df_stock['Close'],
-            increasing_line_color='#26A69A', increasing_fillcolor='#26A69A',
-            decreasing_line_color='#EF5350', decreasing_fillcolor='#EF5350',
-            name="Candlesticks"
-        ), row=1, col=1)
+        # 1. Main Price Trace
+        if chart_type == "Candlesticks":
+            fig.add_trace(go.Candlestick(
+                x=df_stock['Date'],
+                open=df_stock['Open'],
+                high=df_stock['High'],
+                low=df_stock['Low'],
+                close=df_stock['Close'],
+                increasing_line_color='#26A69A', increasing_fillcolor='#26A69A',
+                decreasing_line_color='#EF5350', decreasing_fillcolor='#EF5350',
+                name=f"{ticker_symbol} Candlesticks"
+            ), row=1, col=1)
+        else:
+            fig.add_trace(go.Scatter(
+                x=df_stock['Date'], y=df_stock['Close'],
+                line=dict(color='#1E88E5', width=2.5),
+                name=f"{ticker_symbol} Close Price"
+            ), row=1, col=1)
 
         # Bollinger Bands
         if show_bb:
@@ -338,17 +385,17 @@ if df_stock is not None and not df_stock.empty:
             ), row=1, col=1)
 
         # Moving Averages
-        if "20 SMA (Short-term)" in selected_mas:
+        if show_sma20:
             fig.add_trace(go.Scatter(
                 x=df_stock['Date'], y=df_stock['SMA20'],
                 line=dict(color='#FF9800', width=2.5), name="20 SMA"
             ), row=1, col=1)
-        if "50 SMA (Medium-term)" in selected_mas:
+        if show_sma50:
             fig.add_trace(go.Scatter(
                 x=df_stock['Date'], y=df_stock['SMA50'],
                 line=dict(color='#2196F3', width=2.5), name="50 SMA"
             ), row=1, col=1)
-        if "200 SMA (Long-term)" in selected_mas:
+        if show_sma200:
             fig.add_trace(go.Scatter(
                 x=df_stock['Date'], y=df_stock['SMA200'],
                 line=dict(color='#9C27B0', width=3.0), name="200 SMA"
@@ -363,17 +410,16 @@ if df_stock is not None and not df_stock.empty:
             fig.add_hline(y=recent_low, line_dash="dash", line_color="#388E3C", line_width=1.5,
                           annotation_text=f"Support (${recent_low:.2f})", annotation_position="bottom right", row=1, col=1)
 
-        # --- STRICT PATTERN ANNOTATIONS (MINIMAL MARKS ONLY) ---
+        # Pattern Annotations
         detected_patterns = []
         if show_strict_patterns:
             detected_patterns = detect_strict_patterns(df_stock)
             
             for pat in detected_patterns:
-                pt_color = "#D32F2F" if "Top" in pat['type'] or "Head & Shoulders Top" in pat['type'] else "#388E3C"
+                pt_color = "#D32F2F" if ("Top" in pat['type'] or "Head & Shoulders Top" in pat['type']) else "#388E3C"
                 
-                # Plot minimal text markers (LS, H, RS) right at the peak/trough without blocking candles
                 for pt in pat['points']:
-                    is_top = "Top" in pat['type'] or pt['label'] in ['LS', 'H', 'RS', 'DT1', 'DT2']
+                    is_top = ("Top" in pat['type']) or (pt['label'] in ['LS', 'H', 'RS', 'DT1', 'DT2'])
                     ay_val = -18 if is_top else 18
                     
                     fig.add_annotation(
@@ -386,8 +432,7 @@ if df_stock is not None and not df_stock.empty:
                         bordercolor=pt_color, borderwidth=1, row=1, col=1
                     )
                 
-                # Draw subtle Neckline if present
-                if 'neckline' in pat:
+                if show_necklines and 'neckline' in pat:
                     (n_d1, n_v1), (n_d2, n_v2) = pat['neckline']
                     fig.add_trace(go.Scatter(
                         x=[n_d1, n_d2], y=[n_v1, n_v2],
@@ -398,7 +443,7 @@ if df_stock is not None and not df_stock.empty:
                         textposition="top right"
                     ), row=1, col=1)
 
-        # Render Remaining Subplots
+        # Subplots
         for idx, (stype, stitle) in enumerate(subplots_config[1:], start=2):
             if stype == "rsi":
                 fig.add_trace(go.Scatter(x=df_stock['Date'], y=df_stock['RSI'], line=dict(color='#8E44AD', width=2), name="RSI (14)"), row=idx, col=1)
@@ -414,7 +459,7 @@ if df_stock is not None and not df_stock.empty:
                 fig.add_trace(go.Bar(x=df_stock['Date'], y=df_stock['Volume'], marker_color=colors_v, name="Volume"), row=idx, col=1)
 
         fig.update_layout(
-            height=800 if rows >= 3 else 620,
+            height=750 if rows >= 3 else (600 if rows == 2 else 500),
             xaxis_rangeslider_visible=False,
             template="plotly_white",
             margin=dict(l=20, r=20, t=50, b=20),
@@ -423,23 +468,23 @@ if df_stock is not None and not df_stock.empty:
         
         st.plotly_chart(fig, use_container_width=True)
 
-        # Status & Strict Pattern Recognition Summary
-        if show_strict_patterns:
-            if detected_patterns:
-                pat_names = ", ".join([p['type'] for p in detected_patterns])
-                st.success(f"🎯 **Strict Patterns Verified**: Detected **{pat_names}** meeting strict geometric ratio criteria.")
-            else:
-                st.info("ℹ️ **Strict Pattern Engine**: No classic patterns (Head & Shoulders / Double Top / Double Bottom) in this timeframe met strict ratio criteria. (No false/loose approximations applied).")
+        # Summary Metrics Toggle
+        if show_metrics:
+            st.markdown("### 📊 Metric Overview")
+            latest = df_stock.iloc[-1]
+            prev = df_stock.iloc[-2] if len(df_stock) > 1 else latest
+            change = latest['Close'] - prev['Close']
+            pct_change = (change / prev['Close']) * 100
 
-        # Metric Cards
-        latest = df_stock.iloc[-1]
-        prev = df_stock.iloc[-2] if len(df_stock) > 1 else latest
-        change = latest['Close'] - prev['Close']
-        pct_change = (change / prev['Close']) * 100
+            m1, m2, m3, m4, m5 = st.columns(5)
+            m1.metric("Latest Close", f"${latest['Close']:.2f}", f"{change:+.2f} ({pct_change:+.2f}%)")
+            m2.metric("Day High / Low", f"${latest['High']:.2f} / ${latest['Low']:.2f}")
+            m3.metric("20 SMA", f"${latest['SMA20']:.2f}" if pd.notnull(latest['SMA20']) else "N/A")
+            m4.metric("50 SMA", f"${latest['SMA50']:.2f}" if pd.notnull(latest['SMA50']) else "N/A")
+            m5.metric("RSI (14)", f"{latest['RSI']:.1f}" if pd.notnull(latest['RSI']) else "N/A")
 
-        m1, m2, m3, m4, m5 = st.columns(5)
-        m1.metric("Latest Close", f"${latest['Close']:.2f}", f"{change:+.2f} ({pct_change:+.2f}%)")
-        m2.metric("Day High / Low", f"${latest['High']:.2f} / ${latest['Low']:.2f}")
-        m3.metric("20 SMA", f"${latest['SMA20']:.2f}" if pd.notnull(latest['SMA20']) else "N/A")
-        m4.metric("50 SMA", f"${latest['SMA50']:.2f}" if pd.notnull(latest['SMA50']) else "N/A")
-        m5.metric("RSI (14)", f"{latest['RSI']:.1f}" if pd.notnull(latest['RSI']) else "N/A")
+        # Raw Data Table Toggle
+        if show_data_table:
+            st.markdown("---")
+            with st.expander("📄 View Parsed Data Table & Download Links"):
+                st.dataframe(df_stock[['Date', 'Open', 'High', 'Low', 'Close', 'Volume', 'SMA20', 'SMA50', 'RSI']], use_container_width=True)
