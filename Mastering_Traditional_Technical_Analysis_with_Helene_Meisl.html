@@ -1,0 +1,3137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="broadsheet">
+  <title>Market Charts &amp; Breadth Gallery — Technical Analysis Desk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500..800;1,400..700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Broadsheet Palette & Tokens */
+      --background: #f7f3eb;
+      --surface-container-low: #efe8da;
+      --surface-container: #e6ddcc;
+      --surface-container-high: #ddd2be;
+
+      --on-surface: #1a1817;
+      --on-surface-variant: #4d4845;
+
+      --outline: #33302e;
+      --outline-variant: #cdc3b2;
+
+      --primary: #990f3d;
+      --on-primary: #ffffff;
+      --primary-container: #f4dce2;
+      --on-primary-container: #6b0a2a;
+      --secondary: #0d7680;
+      --tertiary: #0f5499;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      --data-1: #990f3d;
+      --data-2: #0d7680;
+      --data-3: #0f5499;
+      --data-4: #9a6312;
+      --data-context: #bfb5a4;
+
+      --font-headline: 'Bitter', serif;
+      --font-body: 'Source Serif 4', serif;
+      --font-label: 'Source Sans 3', sans-serif;
+
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      --rule-masthead: 3px double var(--on-surface);
+      --rule-ink: 1px solid var(--on-surface);
+      --rule-section: 2px solid var(--outline);
+      --rule-column: 1px solid var(--outline-variant);
+
+      /* 3. Shared Foundation Tokens */
+      --positive: #0d7680;
+      --warning: #7a4908;
+      --focus: var(--primary);
+
+      /* Dashboard Type Scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      font-optical-sizing: auto;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus Accessibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.12;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.18;
+    }
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    .tabular {
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* Broadsheet Treatments */
+    .masthead-line {
+      border-bottom: var(--rule-masthead);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .masthead-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .masthead-nav a {
+      color: var(--on-surface);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .masthead-nav a:hover {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .masthead {
+      border-bottom: var(--rule-ink);
+      padding-block: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-lg);
+    }
+    .lede {
+      font-size: 1.0625rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+      max-width: 62ch;
+      margin-top: var(--space-xs);
+    }
+
+    /* View Tabs (Daily Candlesticks | Daily Technicals | Weekly Technicals) */
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border: 1px solid var(--outline);
+      background: var(--background);
+    }
+    .view-tab {
+      appearance: none;
+      border: 0;
+      border-left: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .view-tab:first-child { border-left: 0; }
+    .view-tab:hover { background-color: var(--surface-container-low); }
+    .view-tab.active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Hairline KPI Strip */
+    .columns-kpi {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-md);
+    }
+    .kpi-cell {
+      border-left: var(--rule-column);
+      padding: var(--space-xs) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .kpi-cell:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.5rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .kpi-delta {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-delta.pos { color: var(--secondary); }
+    .kpi-delta.neg { color: var(--primary); }
+    .kpi-delta.neutral { color: var(--on-surface-variant); }
+
+    /* Section Headings */
+    .section-open {
+      border-top: var(--rule-section);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .section-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+    }
+    .section-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+    .section-sub {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      margin-top: var(--space-xs);
+    }
+
+    /* Buttons & Tags */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover { background-color: var(--surface-container); }
+    .btn:active { background-color: var(--surface-container-high); }
+    .btn-primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background-color: var(--on-primary-container); border-color: var(--on-primary-container); }
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Bare Teal Tags */
+    .tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      background: transparent;
+      padding: 0;
+      border: 0;
+      display: inline-block;
+    }
+    .tag-claret { color: var(--primary); }
+    .tag-ink { color: var(--on-surface); }
+
+    /* Interactive Technical Workbench Inspector */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding-block: var(--space-lg);
+    }
+    .workbench-chart-col {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .workbench-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-sm);
+    }
+    .workbench-title-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .workbench-price-group {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .workbench-price {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.65rem;
+    }
+    .ohlc-readout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-xs);
+      min-height: 28px;
+    }
+    .ohlc-readout strong { color: var(--on-surface); font-weight: 700; }
+
+    .chart-canvas-wrap {
+      min-height: 360px;
+      width: 100%;
+      position: relative;
+      background: var(--background);
+    }
+    .chart-canvas-wrap svg {
+      display: block;
+      width: 100%;
+      height: 360px;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+      padding-top: var(--space-xs);
+      border-top: var(--rule-column);
+    }
+    .layer-check {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface);
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .layer-check input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .workbench-side {
+      border-left: var(--rule-column);
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .level-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+    }
+    .level-table th, .level-table td {
+      padding: var(--space-xs) 0;
+      border-bottom: var(--rule-column);
+      text-align: left;
+      font-size: var(--body-size);
+    }
+    .level-table tr:last-child td { border-bottom: 0; }
+    .level-table th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .level-table td.num, .level-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .pattern-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-md);
+    }
+    .pattern-link-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--secondary);
+      padding: 2px 0;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      cursor: pointer;
+      min-height: 32px;
+    }
+    .pattern-link-btn:hover {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .mode-notice {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Search & Filter Toolbar */
+    .filter-toolbar {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule-ink);
+    }
+    .toolbar-top {
+      display: grid;
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    .input-field, .select-field {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+    }
+    .select-field {
+      padding-right: 2rem;
+    }
+    .input-field:focus, .select-field:focus {
+      border-color: var(--primary);
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .category-bar, .pattern-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .filter-btn:hover {
+      background-color: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+    .filter-btn.active {
+      background-color: var(--on-surface);
+      border-color: var(--on-surface);
+      color: var(--background);
+    }
+    .filter-btn.pattern-active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .pattern-callout {
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .pattern-callout strong { color: var(--on-surface); }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+      gap: var(--space-lg) var(--space-md);
+    }
+    .chart-card {
+      border-top: 2px solid var(--outline);
+      border-bottom: var(--rule-column);
+      padding: var(--space-sm) 0 var(--space-md) 0;
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      background: var(--background);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .chart-card.selected {
+      border-top: 3px solid var(--primary);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .card-title-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      display: grid;
+      gap: 2px;
+    }
+    .card-title-btn:hover h3 {
+      color: var(--primary);
+    }
+    .card-ticker-kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .card-price-block {
+      text-align: right;
+    }
+    .card-price {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      display: block;
+    }
+    .card-delta {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+    .star-btn {
+      appearance: none;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+    }
+    .star-btn:hover { border-color: var(--outline); color: var(--on-surface); }
+    .star-btn.starred {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    .card-svg-trigger {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      width: 100%;
+      cursor: pointer;
+      display: block;
+      min-height: 165px;
+    }
+    .card-svg-trigger svg {
+      display: block;
+      width: 100%;
+      height: 165px;
+    }
+
+    .card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs) var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--rule-column);
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Empty State */
+    .empty-state {
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-xl) 0;
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: start;
+    }
+
+    /* Helene Meisler Breadth & Dropping Numbers Desk */
+    .osc-desk {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+    }
+    .osc-controls-panel {
+      background: var(--surface-container-low);
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .osc-inputs-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .range-input {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 36px;
+      cursor: pointer;
+    }
+    .osc-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: var(--rule-column);
+      border-bottom: var(--rule-column);
+      padding-block: var(--space-sm);
+    }
+    .osc-kpi {
+      border-left: var(--rule-column);
+      padding: 0 var(--space-md);
+    }
+    .osc-kpi:first-child { border-left: 0; padding-left: 0; }
+    .osc-chart-wrap {
+      min-height: 240px;
+      width: 100%;
+    }
+    .osc-chart-wrap svg {
+      display: block;
+      width: 100%;
+      height: 240px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Breadth & Sentiment Multi-Panel */
+    .breadth-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+    }
+    .breadth-panel {
+      border-top: var(--rule-ink);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .breadth-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .breadth-chart-box {
+      min-height: 200px;
+      width: 100%;
+    }
+    .breadth-chart-box svg {
+      display: block;
+      width: 100%;
+      height: 200px;
+    }
+
+    /* Sentiment Trio Row */
+    .sentiment-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+    }
+    .sentiment-col {
+      border-left: var(--rule-column);
+      padding: 0 var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .sentiment-col:first-child { border-left: 0; padding-left: 0; }
+    .sentiment-svg-box { min-height: 145px; }
+    .sentiment-svg-box svg { display: block; width: 100%; height: 145px; }
+
+    /* Pattern Lexicon Table */
+    .lexicon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md) var(--space-lg);
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+    }
+    .lexicon-item {
+      border-top: var(--rule-column);
+      padding-top: var(--space-sm);
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .lexicon-icon {
+      width: 76px;
+      height: 52px;
+      border: var(--rule-column);
+      background: var(--background);
+    }
+
+    /* Footer */
+    .broadsheet-footer {
+      border-top: var(--rule-masthead);
+      padding-block: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .columns-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+      .kpi-cell { border-left: 0; padding-left: 0; border-bottom: var(--rule-column); padding-bottom: var(--space-sm); }
+      .workbench { grid-template-columns: 1fr; }
+      .workbench-side { border-left: 0; padding-left: 0; border-top: var(--rule-column); padding-top: var(--space-md); }
+      .osc-desk { grid-template-columns: 1fr; }
+      .breadth-grid { grid-template-columns: 1fr; }
+      .sentiment-trio { grid-template-columns: 1fr; gap: var(--space-lg); }
+      .sentiment-col { border-left: 0; padding-left: 0; border-top: var(--rule-column); padding-top: var(--space-md); }
+      .sentiment-col:first-child { border-top: 0; padding-top: 0; }
+      .toolbar-top { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .columns-kpi { grid-template-columns: 1fr; }
+      .osc-kpis { grid-template-columns: 1fr; gap: var(--space-sm); }
+      .osc-kpi { border-left: 0; padding-left: 0; }
+      .osc-inputs-row { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header>
+      <div class="masthead-line">
+        <div class="masthead-meta">
+          <span>Technical Analysis &amp; Breadth Edition</span>
+          <span>Model Snapshot: Dec 05, 2026</span>
+          <span>36 Instruments &amp; Indicators</span>
+        </div>
+        <nav class="masthead-nav" aria-label="Section navigation">
+          <a href="#inspector-section">Chart Desk</a>
+          <a href="#gallery-section">Market Gallery</a>
+          <a href="#breadth-section">Meisler Breadth</a>
+          <a href="#lexicon-section">Pattern Lexicon</a>
+        </nav>
+      </div>
+
+      <div class="masthead">
+        <div class="masthead-top">
+          <div>
+            <h1>Market Charts &amp; Breadth Gallery</h1>
+            <p class="lede">
+              Daily candlesticks, hand-drawn technical overlays, and Helene Meisler’s market breadth &amp; sentiment indicators—organized by price structure, detected pattern, and momentum divergence.
+            </p>
+          </div>
+
+          <div>
+            <div class="field-label" style="margin-bottom: var(--space-xs);">Chart View Mode</div>
+            <div class="view-tabs" role="tablist" aria-label="Chart View Mode">
+              <button type="button" class="view-tab" id="tab-daily-candles" role="tab" aria-selected="false" onclick="setViewMode('daily-candles')">Daily Candlesticks</button>
+              <button type="button" class="view-tab active" id="tab-daily-tech" role="tab" aria-selected="true" onclick="setViewMode('daily-tech')">Daily Technicals</button>
+              <button type="button" class="view-tab" id="tab-weekly-tech" role="tab" aria-selected="false" onclick="setViewMode('weekly-tech')">Weekly Technicals</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEADLINE MARKET & BREADTH KPI STRIP -->
+      <div class="columns-kpi" aria-label="Market breadth headline figures">
+        <div class="kpi-cell">
+          <span class="kpi-label">S&amp;P 500 (SPX)</span>
+          <span class="kpi-value tabular">6,042.80</span>
+          <span class="kpi-delta pos">+0.42% · Ascending Channel</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">10-Day A/D Oscillator</span>
+          <span class="kpi-value tabular" id="kpi-osc-val">+148</span>
+          <span class="kpi-delta neutral" id="kpi-osc-note">Dropping -500 · Momentum Turning</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">McClellan Summation ($NYSI)</span>
+          <span class="kpi-value tabular">+412</span>
+          <span class="kpi-delta pos">Rising · Above Zero Line</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">NYSE 52W Highs / Lows</span>
+          <span class="kpi-value tabular">142 / 38</span>
+          <span class="kpi-delta pos">+104 Net · Expanding</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">Citi Panic / Euphoria</span>
+          <span class="kpi-value tabular">+0.34</span>
+          <span class="kpi-delta neg">Approaching +0.41 Euphoria</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: INTERACTIVE TECHNICAL WORKBENCH INSPECTOR -->
+    <section id="inspector-section" class="section-open" aria-label="Technical Chart Desk">
+      <div class="section-head-row">
+        <div>
+          <div class="section-label">Active Desk Chart</div>
+          <h2 id="insp-heading">S&amp;P 500 (SPX) — Daily Technicals</h2>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn btn-compact" id="insp-star-btn" onclick="toggleWatchlistFromInspector()">☆ Add to Watchlist</button>
+        </div>
+      </div>
+
+      <div id="candlestick-mode-banner" class="mode-notice" style="display: none;">
+        <span><strong>Daily Candlesticks View Active:</strong> Technical trendlines and pattern overlays are stripped so you can read pure price action and moving averages.</span>
+        <button type="button" class="btn btn-primary btn-compact" onclick="setViewMode('daily-tech')">Show Technical Overlays</button>
+      </div>
+
+      <div class="workbench">
+        <div class="workbench-chart-col">
+          <div class="workbench-header">
+            <div class="workbench-title-group">
+              <span class="card-ticker-kicker" id="insp-category">Major Index · Broad US Large Cap</span>
+              <div class="workbench-price-group">
+                <span class="workbench-price tabular" id="insp-price">6,042.80</span>
+                <span class="kpi-delta pos tabular" id="insp-delta">+0.42% (+25.10)</span>
+                <span class="tag" id="insp-bias-tag">Positive Setup</span>
+              </div>
+            </div>
+            <div class="field-label" style="color: var(--on-surface-variant);" id="insp-timeframe-label">60-Session Daily OHLC · Hover or use ← / → keys</div>
+          </div>
+
+          <div class="ohlc-readout tabular" id="insp-ohlc-readout" aria-live="polite">
+            Move cursor across bars to inspect Open, High, Low, Close, and active technical levels.
+          </div>
+
+          <div class="chart-canvas-wrap" id="insp-chart-wrap" tabindex="0" aria-label="Interactive candlestick chart">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="layer-toggles" id="insp-layer-toggles" aria-label="Overlay visibility toggles">
+            <label class="layer-check">
+              <input type="checkbox" id="toggle-trendlines" checked onchange="toggleOverlayLayer('trendlines', this.checked)">
+              Trendlines &amp; Channels
+            </label>
+            <label class="layer-check">
+              <input type="checkbox" id="toggle-zones" checked onchange="toggleOverlayLayer('zones', this.checked)">
+              Horizontal Zones &amp; Shelves
+            </label>
+            <label class="layer-check">
+              <input type="checkbox" id="toggle-threats" checked onchange="toggleOverlayLayer('threats', this.checked)">
+              Threat Lines
+            </label>
+            <label class="layer-check">
+              <input type="checkbox" id="toggle-patterns" checked onchange="toggleOverlayLayer('patterns', this.checked)">
+              Pattern Geometry &amp; Labels
+            </label>
+            <label class="layer-check">
+              <input type="checkbox" id="toggle-mas" checked onchange="toggleOverlayLayer('mas', this.checked)">
+              20 / 50 Moving Averages
+            </label>
+          </div>
+        </div>
+
+        <aside class="workbench-side" aria-label="Chart pattern breakdown and levels">
+          <div>
+            <div class="section-label">Detected Patterns</div>
+            <div class="pattern-chip-row" id="insp-pattern-chips" style="margin-top: var(--space-xs);">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">Technical &amp; Breadth Readout</div>
+            <p id="insp-commentary" style="margin-top: var(--space-xs);"></p>
+          </div>
+
+          <div>
+            <div class="section-label" style="margin-bottom: var(--space-xs);">Key Structural Levels</div>
+            <table class="level-table">
+              <thead>
+                <tr>
+                  <th>Level Type</th>
+                  <th class="num">Price / Mark</th>
+                </tr>
+              </thead>
+              <tbody id="insp-levels-body">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SEARCHABLE & FILTERABLE MARKET GALLERY -->
+    <section id="gallery-section" class="section-open" aria-label="Searchable Market Chart Gallery">
+      <div class="section-head-row">
+        <div>
+          <div class="section-label">Substack-Style Chart Index</div>
+          <h2>Market &amp; Sector Technical Gallery</h2>
+          <p class="section-sub">Click any chart to load it into the Technical Desk above. Switch between Daily Candlesticks, Daily Technicals, and Weekly Technicals from the masthead.</p>
+        </div>
+        <div class="field-label tabular" id="gallery-count-label" style="color: var(--on-surface-variant);">Showing 36 of 36 charts</div>
+      </div>
+
+      <div class="filter-toolbar">
+        <div class="toolbar-top">
+          <div class="field-group">
+            <label class="field-label" for="gallery-search">Search Ticker, Index, or Pattern</label>
+            <input type="text" id="gallery-search" class="input-field" placeholder="e.g. SPX, SOX, KWEB, Shelf, Threat Line…" oninput="setSearchQuery(this.value)">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="bias-select">Technical Bias Filter</label>
+            <select id="bias-select" class="select-field" onchange="setBiasFilter(this.value)">
+              <option value="all">All Technical Biases</option>
+              <option value="positive">Positive / Bullish Setup</option>
+              <option value="neutral">Consolidating / Shelf</option>
+              <option value="caution">Caution / Divergence or Threat Test</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn" onclick="resetGalleryFilters()">Reset Filters</button>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Asset Class &amp; Group</span>
+          <div class="category-bar" id="category-bar" role="group" aria-label="Category filter">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Detected Pattern Filter</span>
+          <div class="pattern-bar" id="pattern-bar" role="group" aria-label="Pattern filter">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div id="pattern-callout" class="pattern-callout" style="display: none;">
+          <!-- Populated when a pattern filter is active -->
+        </div>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid">
+        <!-- 36 chart cards rendered by JS -->
+      </div>
+
+      <div id="gallery-empty" class="empty-state" style="display: none;">
+        <h3>No charts match your current filter</h3>
+        <p>Clear the search box or reset the category and pattern filters to view all 36 market indexes, sector ETFs, and breadth indicators.</p>
+        <button type="button" class="btn btn-primary" onclick="resetGalleryFilters()">Show All 36 Charts</button>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HELENE MEISLER BREADTH & SENTIMENT WORKBENCH -->
+    <section id="breadth-section" class="section-open" aria-label="Helene Meisler Market Breadth and Sentiment Desk">
+      <div class="section-head-row">
+        <div>
+          <div class="section-label">Good, Old-Fashioned Technical Analysis</div>
+          <h2>Helene Meisler’s Market Breadth &amp; Sentiment Desk</h2>
+          <p class="section-sub">
+            Momentum, breadth participation, and contrarian sentiment—built around the 10-day Advance/Decline moving average “dropping numbers” method, 52-week New Highs/New Lows divergences, McClellan Summation, and Justin Mamis’s volume &amp; ratio tools.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3A: 10-Day Overbought/Oversold Oscillator & Dropping Numbers Interactive Desk -->
+      <div class="osc-desk">
+        <div class="workbench-chart-col">
+          <div class="workbench-header">
+            <div>
+              <div class="section-label">10-Day NYSE A/D Moving Average</div>
+              <h3>Overbought / Oversold Oscillator &amp; Dropping Numbers</h3>
+            </div>
+            <span class="tag" id="osc-signal-badge">Short-Term Trough</span>
+          </div>
+
+          <div class="osc-kpis">
+            <div class="osc-kpi">
+              <div class="kpi-label">10-Day Dropping (t-10)</div>
+              <div class="kpi-value tabular" id="osc-dropping-val">-500</div>
+            </div>
+            <div class="osc-kpi">
+              <div class="kpi-label">Today’s Incoming A/D</div>
+              <div class="kpi-value tabular" id="osc-incoming-val">-300</div>
+            </div>
+            <div class="osc-kpi">
+              <div class="kpi-label">Net Oscillator Delta</div>
+              <div class="kpi-value tabular" id="osc-net-delta">+200</div>
+            </div>
+          </div>
+
+          <p id="osc-explanation" style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+            Dropping a reading of -500 while today prints -300 adds +200 to the 10-day sum (+20.0 on the average)—showing lessening downside momentum even on a down day.
+          </p>
+
+          <div class="osc-chart-wrap" id="osc-chart-wrap" aria-label="10-Day Oscillator and Dropping Numbers Chart">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div class="osc-controls-panel">
+          <div>
+            <div class="section-label" style="color: var(--on-surface);">Test Today’s A/D Reading</div>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">
+              Adjust today’s NYSE Advancing minus Declining issues or load one of Helene Meisler’s textbook examples from her <em>TheStreet.com</em> primer.
+            </p>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Oscillator scenarios">
+            <button type="button" class="btn btn-compact" onclick="applyOscScenario('softening')">Primer: -500 → -300 (+200)</button>
+            <button type="button" class="btn btn-compact" onclick="applyOscScenario('accelerating')">Primer: -500 → -700 (-200)</button>
+            <button type="button" class="btn btn-compact" onclick="applyOscScenario('neg-div')">Negative Divergence Peak</button>
+            <button type="button" class="btn btn-compact" onclick="applyOscScenario('dec-study')">Dec 2026 Tape</button>
+          </div>
+
+          <div class="osc-inputs-row">
+            <div class="field-group">
+              <label class="field-label" for="osc-today-slider">Today’s Net NYSE A/D Issues (-1500 to +1500)</label>
+              <input type="range" id="osc-today-slider" class="range-input" min="-1500" max="1500" step="25" value="-300" oninput="syncOscFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="osc-today-number">Exact A/D</label>
+              <input type="number" id="osc-today-number" class="input-field tabular" min="-1500" max="1500" step="25" value="-300" oninput="syncOscFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label" style="margin-bottom: var(--space-xs);">10-Day Rolling String (t-10 drops today)</div>
+            <table class="level-table">
+              <thead>
+                <tr>
+                  <th>Session</th>
+                  <th>Role</th>
+                  <th class="num">Net A/D</th>
+                </tr>
+              </thead>
+              <tbody id="osc-string-body">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3B: McClellan Summation, New Highs/Lows, Mamis Ratio & Cumulative A/D -->
+      <div class="breadth-grid">
+        <article class="breadth-panel">
+          <div class="breadth-panel-head">
+            <div>
+              <div class="section-label">Breadth Momentum</div>
+              <h3>McClellan Summation Index ($NYSI)</h3>
+            </div>
+            <span class="tag">+412 · Turning Up</span>
+          </div>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+            Cumulative sum of daily McClellan Oscillator readings. Tracks intermediate-term participation across the NYSE rather than cap-weighted headline noise.
+          </p>
+          <div class="breadth-chart-box" id="chart-nysi"></div>
+        </article>
+
+        <article class="breadth-panel">
+          <div class="breadth-panel-head">
+            <div>
+              <div class="section-label">Participation &amp; Divergences</div>
+              <h3>52-Week New Highs vs. New Lows</h3>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="filter-btn active" id="nhnl-btn-current" onclick="setNhNlMode('current')">Current Tape</button>
+              <button type="button" class="filter-btn" id="nhnl-btn-posdiv" onclick="setNhNlMode('posdiv')">Positive Divergence</button>
+              <button type="button" class="filter-btn" id="nhnl-btn-fail" onclick="setNhNlMode('fail')">Failing Rally</button>
+            </div>
+          </div>
+          <p id="nhnl-caption" style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+            When the index makes a lower low while New Lows shrink, downside participation has dried up (positive divergence). Failing rallies occur when new highs refuse to expand on index breakouts.
+          </p>
+          <div class="breadth-chart-box" id="chart-nhnl"></div>
+        </article>
+
+        <article class="breadth-panel">
+          <div class="breadth-panel-head">
+            <div>
+              <div class="section-label">Justin Mamis “When to Sell” Method</div>
+              <h3>Mamis Up/Down Volume Ratio &amp; Cumulative A/D</h3>
+            </div>
+            <span class="tag">1.48× Up/Down Vol</span>
+          </div>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+            Pairs the 10-day ratio of NYSE advancing volume to total volume with the Cumulative Advance/Decline Line—confirming whether rallies are broad or dangerously narrow.
+          </p>
+          <div class="breadth-chart-box" id="chart-mamis"></div>
+        </article>
+
+        <article class="breadth-panel">
+          <div class="breadth-panel-head">
+            <div>
+              <div class="section-label">Leadership Rotation</div>
+              <h3>IWM-to-QQQ Ratio (Small Caps vs. Tech)</h3>
+            </div>
+            <span class="tag tag-claret">Testing Shelf Resistance</span>
+          </div>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+            Tracks “everything else” (Russell 2000 IWM) relative to mega-cap technology (QQQ). Rising ratio indicates healthy broadening; breakdowns warn of narrow tech concentration.
+          </p>
+          <div class="breadth-chart-box" id="chart-iwmqqq"></div>
+        </article>
+      </div>
+
+      <!-- 3C: Contrarian Sentiment Trio -->
+      <div class="sentiment-trio">
+        <div class="sentiment-col">
+          <div class="section-label">Contrarian Sentiment</div>
+          <h3>DELTA Market Sentiment</h3>
+          <div class="kpi-value tabular">62.4% <span class="tag">Bullish Bias</span></div>
+          <p style="font-size: 0.9rem; color: var(--on-surface-variant);">
+            Measures directional consensus across advisors and systematic flows. Above 70% signals crowded optimism; below 35% marks contrarian washout.
+          </p>
+          <div class="sentiment-svg-box" id="chart-delta"></div>
+        </div>
+
+        <div class="sentiment-col">
+          <div class="section-label">Corporate Insiders</div>
+          <h3>Insider Transaction Ratio</h3>
+          <div class="kpi-value tabular">16.8 : 1 <span class="tag">Neutral Zone</span></div>
+          <p style="font-size: 0.9rem; color: var(--on-surface-variant);">
+            Ratio of open-market insider sales to purchases. Readings below 12:1 historically mark institutional value accumulation; above 20:1 warns of distribution.
+          </p>
+          <div class="sentiment-svg-box" id="chart-insider"></div>
+        </div>
+
+        <div class="sentiment-col">
+          <div class="section-label">Composite Crowd Gauge</div>
+          <h3>Citi Panic / Euphoria &amp; Put-Call</h3>
+          <div class="kpi-value tabular">+0.34 <span class="tag tag-claret">Near +0.41 Euphoria</span></div>
+          <p style="font-size: 0.9rem; color: var(--on-surface-variant);">
+            Combines equity put-call ratios, margin debt, and retail flows. Readings above +0.41 enter the Euphoria zone where forward 12-month returns compress.
+          </p>
+          <div class="sentiment-svg-box" id="chart-citi"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PATTERN IDENTIFICATION LEXICON -->
+    <section id="lexicon-section" class="section-open" aria-label="Detected Patterns Lexicon">
+      <div class="section-head-row">
+        <div>
+          <div class="section-label">Chart Annotation Taxonomy</div>
+          <h2>Detected Patterns &amp; Structural Overlays</h2>
+          <p class="section-sub">Click any pattern card below to filter the market gallery to charts currently exhibiting that formation.</p>
+        </div>
+      </div>
+      <div class="lexicon-grid" id="lexicon-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- FOOTER / SOURCES -->
+    <footer class="broadsheet-footer">
+      <div class="section-label" style="color: var(--on-surface);">Sources &amp; Methodology Note</div>
+      <p>
+        Built around the technical gallery taxonomy of <strong>tyoungg/substack</strong> (Daily Candlesticks, Daily Technicals, Weekly Technicals, and 11 structural pattern classifications) and the hand-charted market breadth framework of <strong>Helene Meisler</strong> (<em>TheStreet.com</em> “Helene Meisler’s Technical Indicators: A Primer”; <em>The Felder Report</em> interview; <em>The RO Show</em> Ep. 72), alongside <strong>Justin Mamis</strong> (<em>When to Sell</em>), Investors Intelligence Sentiment, and Citi Panic/Euphoria thresholds.
+      </p>
+      <p>
+        Note: Index prices, sector ETF levels, and breadth readings displayed in this offline-capable study workspace represent illustrative technical models as of December 05, 2026 designed to demonstrate each chart structure and Helene Meisler’s exact “dropping numbers” oscillator arithmetic.
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. PATTERN DEFINITIONS (11 Detected Patterns from substack-charts)
+    // =========================================================================
+    const PATTERNS = [
+      {
+        id: `Head and Shoulders`,
+        bias: `Reversal`,
+        desc: `Identifies a chart formation that often signals a bullish-to-bearish trend reversal, anticipating breakdowns after an extended uptrend.`
+      },
+      {
+        id: `Double Top / Bottom`,
+        bias: `Reversal`,
+        desc: `Patterns that form when price tests the same level twice without breaking through, suggesting exhaustion and a potential reversal at support or resistance.`
+      },
+      {
+        id: `Triangles`,
+        bias: `Breakout`,
+        desc: `Consolidation formations where price range contracts over time. Ascending, descending, and symmetrical triangles often precede volatility expansion.`
+      },
+      {
+        id: `Flags`,
+        bias: `Continuation`,
+        desc: `Short-term continuation patterns that form after a sharp price move, representing brief pauses before the prevailing trend resumes.`
+      },
+      {
+        id: `Cup and Handle`,
+        bias: `Continuation`,
+        desc: `A bullish continuation pattern resembling a rounded base followed by shallow consolidation, used to identify breakout opportunities within uptrends.`
+      },
+      {
+        id: `Price Channels`,
+        bias: `Trend`,
+        desc: `Two parallel trendlines that contain price movement within a controlled trend, helping visualize trend strength and support/resistance boundaries.`
+      },
+      {
+        id: `Trendline`,
+        bias: `Directional`,
+        desc: `A line connecting key highs or lows to indicate directional pressure. Breaks in trendlines may signal shifts in momentum or regime.`
+      },
+      {
+        id: `Horizontal Zone`,
+        bias: `Price Memory`,
+        desc: `Areas of price memory where trading activity previously clustered. These zones often act as support or resistance when revisited.`
+      },
+      {
+        id: `Shelf`,
+        bias: `Consolidation`,
+        desc: `A period of sideways consolidation following directional movement. Shelves often precede either continuation or rejection depending on context.`
+      },
+      {
+        id: `Regime Start`,
+        bias: `Structure`,
+        desc: `Marks a contextual reset in market behavior or structure, segmenting analysis and avoiding assumptions based on prior conditions.`
+      },
+      {
+        id: `Threat Line`,
+        bias: `Risk Boundary`,
+        desc: `A boundary representing elevated risk to the current pattern or bias. A breach of the threat line may invalidate the prevailing interpretation.`
+      }
+    ];
+
+    // =========================================================================
+    // 2. INSTRUMENT & INDICATOR CATALOG (36 Charts modeled after substack-charts)
+    // =========================================================================
+    // Each entry uses deterministic keyframe anchors so the generated OHLC bars
+    // genuinely match the tagged technical pattern and overlay geometry.
+    const INSTRUMENTS = [
+      {
+        ticker: `SPX`, name: `S&P 500 Index`, category: `Major Indexes`,
+        price: 6042.80, changePct: 0.42, changeAbs: `+25.10`, bias: `positive`,
+        patterns: [`Price Channels`, `Horizontal Zone`, `Threat Line`],
+        anchors: [5580, 5660, 5610, 5740, 5690, 5830, 5780, 5910, 5870, 5980, 5955, 6042.8],
+        weeklyAnchors: [4780, 4960, 5120, 4980, 5260, 5450, 5310, 5620, 5790, 5860, 5940, 6042.8],
+        overlays: {
+          channel: { startIdx: 4, endIdx: 59, lowStart: 5560, lowEnd: 5920, width: 175 },
+          zone: { y1: 5920, y2: 5975, label: `Prior Breakout Zone` },
+          threat: { startIdx: 22, endIdx: 59, y1: 5835, y2: 5945, label: `Threat Line 5,945` }
+        },
+        levels: { support: `5,945`, resistance: `6,085`, threat: `5,890`, regime: `Aug 2026` },
+        commentary: `Climbing cleanly inside a rising price channel above the 5,920–5,975 horizontal zone. Watch the ascending threat line near 5,945; as long as NYSE New Highs hold above 120, pullbacks remain constructive.`
+      },
+      {
+        ticker: `DJIA`, name: `Dow Jones Industrial Average`, category: `Major Indexes`,
+        price: 44180.50, changePct: -0.28, changeAbs: `-124.30`, bias: `caution`,
+        patterns: [`Double Top / Bottom`, `Horizontal Zone`, `Threat Line`],
+        anchors: [41400, 42100, 42900, 43850, 44420, 43400, 42950, 43700, 44460, 44320, 44110, 44180.5],
+        weeklyAnchors: [37800, 38900, 39600, 38400, 40200, 41500, 42300, 41800, 43200, 44400, 43600, 44180.5],
+        overlays: {
+          doubleTop: { idx1: 22, idx2: 45, y: 44460, neckline: 42950 },
+          zone: { y1: 44250, y2: 44520, label: `Double Top Supply` },
+          threat: { startIdx: 28, endIdx: 59, y1: 42950, y2: 43380, label: `Neckline Threat` }
+        },
+        levels: { support: `43,380`, resistance: `44,460`, threat: `42,950`, regime: `Jul 2026` },
+        commentary: `Second test of the 44,460 horizontal zone arrived with a lower peak on the 10-day A/D oscillator—classic negative divergence. A break below the 43,380 threat line activates the double top.`
+      },
+      {
+        ticker: `COMP`, name: `NASDAQ Composite`, category: `Major Indexes`,
+        price: 19485.20, changePct: 0.74, changeAbs: `+143.15`, bias: `positive`,
+        patterns: [`Flags`, `Shelf`, `Trendline`],
+        anchors: [17600, 17850, 18120, 18590, 19040, 19280, 19140, 19220, 19110, 19260, 19390, 19485.2],
+        weeklyAnchors: [15200, 16100, 16800, 16200, 17400, 18300, 17900, 18600, 19100, 19050, 19240, 19485.2],
+        overlays: {
+          trendline: { startIdx: 6, endIdx: 59, y1: 17750, y2: 19180, label: `Primary Uptrend` },
+          shelf: { startIdx: 30, endIdx: 52, y1: 19080, y2: 19320, label: `Tight Flag Shelf` },
+          flag: { startIdx: 28, endIdx: 50, top1: 19320, top2: 19230, bot1: 19120, bot2: 19040 }
+        },
+        levels: { support: `19,080`, resistance: `19,580`, threat: `18,890`, regime: `Sep 2026` },
+        commentary: `Digested its sharp October surge along a tight 240-point shelf/bull flag. Breakout above 19,320 keeps tech momentum intact, though breadth must broaden beyond mega-caps.`
+      },
+      {
+        ticker: `IWM`, name: `Russell 2000 ETF`, category: `Major Indexes`,
+        price: 238.45, changePct: 0.91, changeAbs: `+2.15`, bias: `positive`,
+        patterns: [`Triangles`, `Threat Line`, `Horizontal Zone`],
+        anchors: [224, 232, 239, 233, 227, 236, 238, 230, 232, 235, 234, 238.45],
+        weeklyAnchors: [198, 206, 212, 204, 219, 228, 222, 234, 227, 235, 232, 238.45],
+        overlays: {
+          triangle: { startIdx: 12, endIdx: 55, top1: 239.5, top2: 236.0, bot1: 226.5, bot2: 233.5 },
+          zone: { y1: 238.0, y2: 240.5, label: `Apex Breakout Zone` },
+          threat: { startIdx: 22, endIdx: 59, y1: 226.5, y2: 233.5, label: `Lower Triangle Threat` }
+        },
+        levels: { support: `233.50`, resistance: `240.50`, threat: `231.00`, regime: `Sep 2026` },
+        commentary: `Coiling inside a symmetrical triangle and pressing the upper 238–240.50 horizontal zone. Sustained expansion here confirms “everything else” is joining technology.`
+      },
+      {
+        ticker: `QQQ`, name: `Invesco QQQ Trust`, category: `Major Indexes`,
+        price: 518.90, changePct: 0.65, changeAbs: `+3.35`, bias: `positive`,
+        patterns: [`Price Channels`, `Shelf`],
+        anchors: [478, 486, 482, 495, 502, 498, 508, 513, 509, 512, 515, 518.9],
+        weeklyAnchors: [410, 435, 452, 440, 468, 488, 476, 496, 506, 502, 511, 518.9],
+        overlays: {
+          channel: { startIdx: 5, endIdx: 59, lowStart: 477, lowEnd: 509, width: 14.5 },
+          shelf: { startIdx: 38, endIdx: 54, y1: 508.5, y2: 514.5, label: `Nov Consolidation Shelf` }
+        },
+        levels: { support: `509.00`, resistance: `523.50`, threat: `504.00`, regime: `Aug 2026` },
+        commentary: `Steady channel progression after stepping off a two-week shelf at 508.50–514.50. Watch whether QQQ outpaces IWM again or hands the baton to cyclicals.`
+      },
+      {
+        ticker: `QQQJ`, name: `Nasdaq Next Gen 100 (The Juniors)`, category: `Major Indexes`,
+        price: 33.85, changePct: 1.12, changeAbs: `+0.38`, bias: `positive`,
+        patterns: [`Cup and Handle`, `Horizontal Zone`],
+        anchors: [33.4, 32.1, 30.8, 29.9, 30.2, 31.3, 32.6, 33.4, 33.1, 32.7, 33.2, 33.85],
+        weeklyAnchors: [26.4, 27.9, 29.2, 28.1, 30.5, 32.8, 30.1, 30.9, 32.4, 33.3, 32.8, 33.85],
+        overlays: {
+          cup: { startIdx: 5, midIdx: 22, endIdx: 42, rim: 33.4, bottom: 29.8, handleEnd: 54, handleLow: 32.6 },
+          zone: { y1: 33.2, y2: 33.6, label: `Cup Rim Breakout` }
+        },
+        levels: { support: `32.60`, resistance: `34.80`, threat: `32.10`, regime: `Oct 2026` },
+        commentary: `Classic rounded Cup and Handle base beneath the 33.40 rim, followed by a shallow handle pullback to 32.60. Fresh breakout supports broader mid-cap tech health.`
+      },
+      {
+        ticker: `IYT`, name: `Dow Jones Transports`, category: `Major Indexes`,
+        price: 71.20, changePct: -0.54, changeAbs: `-0.39`, bias: `caution`,
+        patterns: [`Head and Shoulders`, `Threat Line`],
+        anchors: [68.5, 71.2, 72.4, 70.1, 72.8, 74.6, 72.9, 70.2, 71.9, 72.4, 71.5, 71.2],
+        weeklyAnchors: [62.0, 65.4, 67.8, 66.1, 69.5, 71.8, 74.5, 72.0, 70.4, 72.5, 71.8, 71.2],
+        overlays: {
+          hs: { lsIdx: 12, lsY: 72.4, headIdx: 28, headY: 74.6, rsIdx: 46, rsY: 72.4, neck1: 70.0, neck2: 70.2 },
+          threat: { startIdx: 18, endIdx: 59, y1: 70.0, y2: 70.3, label: `H&S Neckline Threat` }
+        },
+        levels: { support: `70.10`, resistance: `72.45`, threat: `70.00`, regime: `Aug 2026` },
+        commentary: `Dow Theory check: Transports failed to confirm the Industrials’ November high and are carving a right shoulder. A close under the 70.00 neckline threat line weakens the cyclical tape.`
+      },
+      {
+        ticker: `UTES`, name: `Virtus Reaves Utilities (UTES)`, category: `Major Indexes`,
+        price: 62.15, changePct: -0.18, changeAbs: `-0.11`, bias: `neutral`,
+        patterns: [`Shelf`, `Horizontal Zone`, `Regime Start`],
+        anchors: [55.2, 56.4, 58.1, 60.8, 62.6, 62.1, 61.5, 62.3, 61.8, 62.4, 61.9, 62.15],
+        weeklyAnchors: [48.0, 49.5, 52.1, 54.0, 56.8, 59.2, 61.4, 62.5, 61.6, 62.3, 61.9, 62.15],
+        overlays: {
+          regime: { idx: 18, label: `Regime Start: Rate Pause` },
+          shelf: { startIdx: 24, endIdx: 58, y1: 61.4, y2: 62.7, label: `Multi-Week Shelf` },
+          zone: { y1: 61.3, y2: 61.7, label: `Shelf Floor` }
+        },
+        levels: { support: `61.40`, resistance: `62.75`, threat: `60.80`, regime: `Oct 2026` },
+        commentary: `Following a regime shift higher in October, Utilities have settled onto a flat horizontal shelf between 61.40 and 62.75. Contrarians watch for bond yield direction.`
+      },
+
+      // --- SECTORS & INDUSTRY (11) ---
+      {
+        ticker: `SOX`, name: `PHLX Semiconductor Index`, category: `Sectors & Industry`,
+        price: 5280.40, changePct: 1.48, changeAbs: `+77.10`, bias: `positive`,
+        patterns: [`Cup and Handle`, `Shelf`, `Trendline`],
+        anchors: [5190, 4960, 4780, 4690, 4750, 4940, 5120, 5205, 5140, 5115, 5195, 5280.4],
+        weeklyAnchors: [4250, 4580, 4890, 5180, 4720, 4680, 4920, 5150, 5210, 5120, 5190, 5280.4],
+        overlays: {
+          cup: { startIdx: 4, midIdx: 19, endIdx: 41, rim: 5205, bottom: 4685, handleEnd: 53, handleLow: 5110 },
+          shelf: { startIdx: 41, endIdx: 53, y1: 5110, y2: 5210, label: `Handle Shelf` },
+          trendline: { startIdx: 20, endIdx: 59, y1: 4685, y2: 5200, label: `Rising Support` }
+        },
+        levels: { support: `5,110`, resistance: `5,340`, threat: `5,050`, regime: `Sep 2026` },
+        commentary: `Cleared the 5,205 cup rim on expanding breadth after a tight handle shelf. Semiconductors remain the market’s bellwether; holding 5,110 keeps the breakout valid.`
+      },
+      {
+        ticker: `BKX`, name: `KBW Bank Index`, category: `Sectors & Industry`,
+        price: 132.60, changePct: 0.34, changeAbs: `+0.45`, bias: `positive`,
+        patterns: [`Price Channels`, `Trendline`, `Horizontal Zone`],
+        anchors: [116, 118.5, 121, 119.5, 123, 126, 124.5, 128, 130.5, 129, 131.2, 132.6],
+        weeklyAnchors: [96, 102, 108, 105, 114, 119, 117, 123, 127, 129, 131, 132.6],
+        overlays: {
+          channel: { startIdx: 4, endIdx: 59, lowStart: 115.5, lowEnd: 129.8, width: 4.5 },
+          zone: { y1: 128.5, y2: 130.2, label: `2024 Highs Turned Support` },
+          trendline: { startIdx: 4, endIdx: 59, y1: 115.5, y2: 129.8, label: `Channel Floor` }
+        },
+        levels: { support: `129.80`, resistance: `134.50`, threat: `127.50`, regime: `Jul 2026` },
+        commentary: `Banks continue a textbook stair-step inside an upward channel, turning the 128.50–130.20 zone into support. Steepening curve helps regional breadth.`
+      },
+      {
+        ticker: `XLI`, name: `Industrial Select Sector`, category: `Sectors & Industry`,
+        price: 142.30, changePct: 0.19, changeAbs: `+0.27`, bias: `neutral`,
+        patterns: [`Flags`, `Horizontal Zone`],
+        anchors: [131, 134, 137, 141, 143.5, 142.8, 141.9, 142.4, 141.4, 141.8, 141.6, 142.3],
+        weeklyAnchors: [118, 122, 126, 124, 130, 134, 138, 142, 143, 141.5, 141.9, 142.3],
+        overlays: {
+          flag: { startIdx: 24, endIdx: 56, top1: 143.6, top2: 142.4, bot1: 141.6, bot2: 140.9 },
+          zone: { y1: 140.8, y2: 141.8, label: `Flag Floor Zone` }
+        },
+        levels: { support: `140.90`, resistance: `143.60`, threat: `139.50`, regime: `Sep 2026` },
+        commentary: `High-tight bull flag pausing just below 143.60. Industrials need Transports (IYT) to stabilize above 70 to avoid a broader cyclical stall.`
+      },
+      {
+        ticker: `IGV`, name: `iShares Tech-Software Sector`, category: `Sectors & Industry`,
+        price: 98.40, changePct: 1.05, changeAbs: `+1.02`, bias: `positive`,
+        patterns: [`Trendline`, `Flags`, `Regime Start`],
+        anchors: [85.0, 86.2, 88.5, 91.4, 93.8, 95.6, 94.8, 95.2, 94.5, 96.1, 97.4, 98.4],
+        weeklyAnchors: [78.0, 82.0, 80.5, 84.0, 86.5, 89.0, 92.5, 95.0, 94.4, 96.2, 97.5, 98.4],
+        overlays: {
+          regime: { idx: 12, label: `Regime Start: Software Rotation` },
+          trendline: { startIdx: 12, endIdx: 59, y1: 87.5, y2: 96.8, label: `Steep Trendline` },
+          flag: { startIdx: 28, endIdx: 44, top1: 95.8, top2: 95.3, bot1: 94.6, bot2: 94.2 }
+        },
+        levels: { support: `94.50`, resistance: `99.80`, threat: `93.20`, regime: `Oct 2026` },
+        commentary: `Following an October regime start, software broke out of a brief flag and holds well above its steep trendline. Watch for overbought readings as sentiment warms.`
+      },
+      {
+        ticker: `XLE`, name: `Energy Select Sector`, category: `Sectors & Industry`,
+        price: 94.15, changePct: -0.62, changeAbs: `-0.59`, bias: `neutral`,
+        patterns: [`Triangles`, `Horizontal Zone`, `Threat Line`],
+        anchors: [89.0, 92.5, 95.8, 93.2, 90.8, 94.6, 95.2, 92.1, 92.9, 94.4, 93.6, 94.15],
+        weeklyAnchors: [86.0, 91.0, 94.5, 88.5, 90.2, 95.0, 91.8, 93.6, 95.1, 92.8, 93.7, 94.15],
+        overlays: {
+          triangle: { startIdx: 14, endIdx: 56, top1: 95.8, top2: 94.9, bot1: 90.6, bot2: 93.3 },
+          zone: { y1: 95.2, y2: 96.2, label: `Multi-Quarter Ceiling` },
+          threat: { startIdx: 22, endIdx: 59, y1: 90.6, y2: 93.3, label: `Rising Threat Line` }
+        },
+        levels: { support: `92.80`, resistance: `95.80`, threat: `91.90`, regime: `Jun 2026` },
+        commentary: `As Helene noted on XLE charts, thick horizontal resistance near 95.80 has capped three rallies. Price is wedging toward the apex—wait for the clean break rather than guessing.`
+      },
+      {
+        ticker: `OIH`, name: `VanEck Oil Services`, category: `Sectors & Industry`,
+        price: 312.40, changePct: -0.95, changeAbs: `-3.00`, bias: `caution`,
+        patterns: [`Head and Shoulders`, `Trendline`],
+        anchors: [305, 318, 326, 314, 328, 336, 324, 313, 321, 323, 315, 312.4],
+        weeklyAnchors: [290, 312, 328, 308, 324, 336, 319, 315, 322, 318, 314, 312.4],
+        overlays: {
+          hs: { lsIdx: 13, lsY: 326, headIdx: 28, headY: 336, rsIdx: 46, rsY: 323, neck1: 313, neck2: 313 },
+          trendline: { startIdx: 28, endIdx: 59, y1: 336, y2: 318, label: `Downward Pressure` }
+        },
+        levels: { support: `311.50`, resistance: `323.00`, threat: `310.00`, regime: `Aug 2026` },
+        commentary: `Lagging integrated energy with a lower right shoulder at 323. Needs an immediate bounce off the 311.50 neckline or risk a drop toward 295.`
+      },
+      {
+        ticker: `XLP`, name: `Consumer Staples SPDR`, category: `Sectors & Industry`,
+        price: 82.70, changePct: -0.15, changeAbs: `-0.12`, bias: `neutral`,
+        patterns: [`Shelf`, `Horizontal Zone`],
+        anchors: [79.4, 80.2, 81.6, 82.8, 82.3, 82.9, 82.1, 82.6, 82.4, 82.8, 82.5, 82.7],
+        weeklyAnchors: [74.0, 76.2, 77.8, 79.4, 80.8, 82.5, 81.9, 82.7, 82.2, 82.6, 82.5, 82.7],
+        overlays: {
+          shelf: { startIdx: 18, endIdx: 58, y1: 82.0, y2: 83.0, label: `Defensive Range Shelf` },
+          zone: { y1: 81.8, y2: 82.2, label: `Support Band` }
+        },
+        levels: { support: `82.00`, resistance: `83.10`, threat: `81.50`, regime: `Sep 2026` },
+        commentary: `Quietly treading water on a narrow 1-point shelf while offensive sectors lead. Defensive groups rarely break down hard until broad market breadth cracks.`
+      },
+      {
+        ticker: `XLV`, name: `Health Care Select Sector`, category: `Sectors & Industry`,
+        price: 148.90, changePct: 0.24, changeAbs: `+0.36`, bias: `neutral`,
+        patterns: [`Double Top / Bottom`, `Trendline`],
+        anchors: [154.0, 151.2, 148.5, 145.6, 147.8, 149.4, 146.9, 145.4, 146.8, 147.9, 148.4, 148.9],
+        weeklyAnchors: [142, 146, 151, 155, 153, 149, 146, 148, 145.5, 147, 148.2, 148.9],
+        overlays: {
+          doubleTop: { idx1: 19, idx2: 41, y: 145.4, neckline: 149.5 },
+          trendline: { startIdx: 4, endIdx: 59, y1: 154.2, y2: 149.3, label: `Descending Trendline` }
+        },
+        levels: { support: `145.40`, resistance: `149.50`, threat: `145.00`, regime: `Sep 2026` },
+        commentary: `Carving a potential double bottom at 145.40 against a descending trendline overhead near 149.50. A push through 149.50 triggers a contrarian rotation.`
+      },
+      {
+        ticker: `ITB`, name: `iShares US Home Construction`, category: `Sectors & Industry`,
+        price: 118.40, changePct: -0.78, changeAbs: `-0.93`, bias: `caution`,
+        patterns: [`Threat Line`, `Horizontal Zone`, `Trendline`],
+        anchors: [125.0, 126.8, 124.2, 121.5, 122.9, 120.4, 118.6, 120.1, 119.2, 118.8, 118.1, 118.4],
+        weeklyAnchors: [104, 110, 116, 122, 127, 125, 121, 119, 121, 118.5, 118.1, 118.4],
+        overlays: {
+          trendline: { startIdx: 8, endIdx: 59, y1: 126.8, y2: 119.5, label: `Lower Highs Line` },
+          zone: { y1: 117.6, y2: 118.8, label: `Must-Hold Demand Zone` },
+          threat: { startIdx: 24, endIdx: 59, y1: 118.2, y2: 118.2, label: `Horizontal Threat 118.20` }
+        },
+        levels: { support: `117.60`, resistance: `121.50`, threat: `118.20`, regime: `Oct 2026` },
+        commentary: `Homebuilders are sitting squarely on their 118.20 threat line after a series of lower highs. Watch bond yields (Bondaleros) closely here.`
+      },
+      {
+        ticker: `IYR`, name: `iShares US Real Estate`, category: `Sectors & Industry`,
+        price: 96.80, changePct: 0.12, changeAbs: `+0.12`, bias: `neutral`,
+        patterns: [`Price Channels`, `Shelf`],
+        anchors: [92.4, 93.8, 95.1, 94.2, 95.8, 96.4, 95.5, 96.2, 95.9, 96.5, 96.3, 96.8],
+        weeklyAnchors: [84.0, 86.5, 89.2, 91.8, 94.5, 93.2, 95.4, 96.1, 95.5, 96.2, 96.4, 96.8],
+        overlays: {
+          channel: { startIdx: 4, endIdx: 59, lowStart: 92.0, lowEnd: 95.6, width: 2.1 },
+          shelf: { startIdx: 32, endIdx: 58, y1: 95.5, y2: 96.9, label: `Upper Channel Shelf` }
+        },
+        levels: { support: `95.50`, resistance: `97.70`, threat: `94.20`, regime: `Aug 2026` },
+        commentary: `Grinding higher inside a tight ascending channel, building a constructive shelf above 95.50.`
+      },
+      {
+        ticker: `XBI`, name: `SPDR S&P Biotech`, category: `Sectors & Industry`,
+        price: 103.50, changePct: 1.62, changeAbs: `+1.65`, bias: `positive`,
+        patterns: [`Cup and Handle`, `Regime Start`, `Horizontal Zone`],
+        anchors: [101.8, 97.4, 94.2, 91.8, 93.1, 96.5, 99.8, 101.5, 100.2, 99.6, 101.9, 103.5],
+        weeklyAnchors: [86.0, 89.5, 93.0, 98.5, 101.5, 95.0, 91.8, 96.2, 100.8, 99.7, 101.6, 103.5],
+        overlays: {
+          regime: { idx: 20, label: `Regime Start: Contrarian Turn` },
+          cup: { startIdx: 4, midIdx: 19, endIdx: 41, rim: 101.8, bottom: 91.8, handleEnd: 52, handleLow: 99.5 },
+          zone: { y1: 101.2, y2: 102.2, label: `101.80 Breakout Zone` }
+        },
+        levels: { support: `99.60`, resistance: `106.50`, threat: `98.40`, regime: `Oct 2026` },
+        commentary: `One of Helene’s favorite contrarian groups after everyone gave up on biotech in Q3. Clean cup-and-handle breakout through the 101.80 zone.`
+      },
+
+      // --- METALS, MACRO & GLOBAL (11) ---
+      {
+        ticker: `XME`, name: `SPDR Metals & Mining`, category: `Metals & Macro`,
+        price: 66.85, changePct: 0.88, changeAbs: `+0.58`, bias: `positive`,
+        patterns: [`Flags`, `Horizontal Zone`],
+        anchors: [59.5, 61.2, 63.8, 66.4, 65.8, 65.1, 65.6, 64.9, 65.4, 65.9, 66.3, 66.85],
+        weeklyAnchors: [52.0, 55.4, 58.2, 56.8, 60.5, 63.8, 66.2, 65.0, 65.4, 65.8, 66.2, 66.85],
+        overlays: {
+          flag: { startIdx: 22, endIdx: 50, top1: 66.5, top2: 65.7, bot1: 65.0, bot2: 64.6 },
+          zone: { y1: 64.5, y2: 65.2, label: `Prior Peak Support` }
+        },
+        levels: { support: `64.60`, resistance: `67.90`, threat: `63.80`, regime: `Sep 2026` },
+        commentary: `Resolving higher out of a tight multi-week bull flag resting cleanly on its prior breakout zone near 65.`
+      },
+      {
+        ticker: `URA`, name: `Global X Uranium ETF`, category: `Metals & Macro`,
+        price: 34.10, changePct: 1.35, changeAbs: `+0.45`, bias: `positive`,
+        patterns: [`Triangles`, `Trendline`],
+        anchors: [29.8, 32.4, 34.6, 33.1, 31.4, 33.8, 34.2, 32.3, 32.8, 33.5, 33.4, 34.1],
+        weeklyAnchors: [25.5, 27.8, 30.2, 28.4, 31.5, 34.5, 31.2, 32.5, 33.9, 32.6, 33.4, 34.1],
+        overlays: {
+          triangle: { startIdx: 12, endIdx: 55, top1: 34.6, top2: 34.0, bot1: 31.2, bot2: 33.1 },
+          trendline: { startIdx: 22, endIdx: 59, y1: 31.2, y2: 33.3, label: `Rising Support` }
+        },
+        levels: { support: `33.10`, resistance: `34.60`, threat: `32.30`, regime: `Sep 2026` },
+        commentary: `Ascending triangle pressing 34.60 resistance with higher lows since October.`
+      },
+      {
+        ticker: `LIT`, name: `Global X Lithium & Battery Tech`, category: `Metals & Macro`,
+        price: 44.20, changePct: -0.45, changeAbs: `-0.20`, bias: `neutral`,
+        patterns: [`Double Top / Bottom`, `Shelf`, `Regime Start`],
+        anchors: [47.5, 44.8, 42.1, 40.4, 42.8, 43.9, 41.2, 40.5, 42.9, 43.8, 44.0, 44.2],
+        weeklyAnchors: [51.0, 48.0, 45.2, 42.0, 40.5, 43.2, 40.4, 42.1, 43.5, 43.9, 44.1, 44.2],
+        overlays: {
+          doubleTop: { idx1: 18, idx2: 39, y: 40.4, neckline: 44.0 },
+          regime: { idx: 40, label: `Regime Start: Base Turn` },
+          shelf: { startIdx: 46, endIdx: 59, y1: 43.5, y2: 44.4, label: `Neckline Shelf` }
+        },
+        levels: { support: `42.90`, resistance: `44.50`, threat: `40.40`, regime: `Nov 2026` },
+        commentary: `Double bottom at 40.40 with price now building a tight shelf right against the 44.00 neckline.`
+      },
+      {
+        ticker: `PALL`, name: `abrdn Physical Palladium`, category: `Metals & Macro`,
+        price: 92.30, changePct: -1.12, changeAbs: `-1.05`, bias: `caution`,
+        patterns: [`Head and Shoulders`, `Threat Line`],
+        anchors: [88.0, 93.2, 95.4, 91.8, 96.5, 98.8, 95.1, 91.6, 94.4, 95.0, 93.1, 92.3],
+        weeklyAnchors: [82, 86, 91, 95, 92, 98.5, 94, 91.5, 94.8, 93.9, 92.9, 92.3],
+        overlays: {
+          hs: { lsIdx: 12, lsY: 95.4, headIdx: 28, headY: 98.8, rsIdx: 46, rsY: 95.0, neck1: 91.6, neck2: 91.6 },
+          threat: { startIdx: 18, endIdx: 59, y1: 91.6, y2: 91.6, label: `Neckline Threat 91.60` }
+        },
+        levels: { support: `91.60`, resistance: `95.00`, threat: `91.60`, regime: `Oct 2026` },
+        commentary: `Right shoulder stalling near 95.00; watch the 91.60 horizontal threat line carefully.`
+      },
+      {
+        ticker: `GLD`, name: `SPDR Gold Shares`, category: `Metals & Macro`,
+        price: 249.60, changePct: 0.31, changeAbs: `+0.77`, bias: `positive`,
+        patterns: [`Price Channels`, `Flags`, `Trendline`],
+        anchors: [231, 235, 238, 236, 241, 245, 248, 245.5, 246.2, 245.1, 247.8, 249.6],
+        weeklyAnchors: [195, 204, 214, 218, 226, 234, 239, 244, 248, 245, 247.5, 249.6],
+        overlays: {
+          channel: { startIdx: 4, endIdx: 59, lowStart: 230.5, lowEnd: 244.8, width: 6.4 },
+          flag: { startIdx: 32, endIdx: 48, top1: 248.2, top2: 246.6, bot1: 245.6, bot2: 244.8 },
+          trendline: { startIdx: 4, endIdx: 59, y1: 230.5, y2: 244.8, label: `Primary Channel Support` }
+        },
+        levels: { support: `244.80`, resistance: `251.20`, threat: `242.00`, regime: `Jul 2026` },
+        commentary: `Clean trend channel with a textbook bull flag pullback to the lower rail near 245 before resuming higher.`
+      },
+      {
+        ticker: `XLB`, name: `Materials Select Sector`, category: `Metals & Macro`,
+        price: 93.40, changePct: 0.15, changeAbs: `+0.14`, bias: `neutral`,
+        patterns: [`Horizontal Zone`, `Shelf`],
+        anchors: [89.2, 90.8, 92.6, 93.8, 92.9, 93.4, 92.5, 93.1, 92.8, 93.5, 93.0, 93.4],
+        weeklyAnchors: [84, 86, 89, 91, 93.5, 92.2, 93.6, 92.8, 93.4, 92.9, 93.2, 93.4],
+        overlays: {
+          zone: { y1: 93.6, y2: 94.3, label: `Supply Zone` },
+          shelf: { startIdx: 20, endIdx: 58, y1: 92.4, y2: 93.8, label: `Sideways Shelf` }
+        },
+        levels: { support: `92.40`, resistance: `94.30`, threat: `91.50`, regime: `Sep 2026` },
+        commentary: `Sideways shelf directly underneath the 93.60–94.30 horizontal supply zone. Needs volume expansion to clear.`
+      },
+      {
+        ticker: `TLT`, name: `Bondaleros (20+ Year Treasury ETF)`, category: `Metals & Macro`,
+        price: 92.80, changePct: 0.48, changeAbs: `+0.44`, bias: `positive`,
+        patterns: [`Double Top / Bottom`, `Trendline`, `Regime Start`],
+        anchors: [97.2, 95.0, 92.4, 90.1, 91.8, 92.6, 90.3, 89.9, 91.2, 91.9, 92.4, 92.8],
+        weeklyAnchors: [91, 94, 98, 100, 96, 93, 90, 92, 89.9, 91.2, 92.1, 92.8],
+        overlays: {
+          doubleTop: { idx1: 19, idx2: 41, y: 89.9, neckline: 92.8 },
+          regime: { idx: 42, label: `Regime Start: Yield Peak` },
+          trendline: { startIdx: 6, endIdx: 59, y1: 97.2, y2: 92.6, label: `Downtrend Break` }
+        },
+        levels: { support: `89.90`, resistance: `93.50`, threat: `89.50`, regime: `Nov 2026` },
+        commentary: `Bondaleros held a double bottom near 90.00 and is challenging its descending trendline at 92.80. Lower yields would relieve ITB and Utilities.`
+      },
+      {
+        ticker: `DXY`, name: `US Dollar Index`, category: `Metals & Macro`,
+        price: 105.40, changePct: -0.32, changeAbs: `-0.34`, bias: `caution`,
+        patterns: [`Horizontal Zone`, `Threat Line`, `Double Top / Bottom`],
+        anchors: [101.8, 103.2, 104.8, 106.4, 106.9, 105.6, 105.1, 106.2, 106.8, 106.0, 105.7, 105.4],
+        weeklyAnchors: [101, 102.5, 104, 105.5, 106.8, 105.2, 106.1, 106.9, 106.0, 105.8, 105.5, 105.4],
+        overlays: {
+          doubleTop: { idx1: 22, idx2: 44, y: 106.9, neckline: 105.0 },
+          zone: { y1: 106.5, y2: 107.1, label: `Double Top Ceiling` },
+          threat: { startIdx: 28, endIdx: 59, y1: 105.0, y2: 105.1, label: `105.00 Support Threat` }
+        },
+        levels: { support: `105.00`, resistance: `106.90`, threat: `105.00`, regime: `Oct 2026` },
+        commentary: `Stalled twice at the 106.90 horizontal zone. A drop through 105.00 confirms a dollar pullback—tailwind for Gold, Europe, and China Internet.`
+      },
+      {
+        ticker: `VGK`, name: `Vanguard FTSE Europe (European Index)`, category: `Global Markets`,
+        price: 68.90, changePct: 0.51, changeAbs: `+0.35`, bias: `neutral`,
+        patterns: [`Triangles`, `Horizontal Zone`],
+        anchors: [69.8, 68.4, 67.1, 66.4, 67.8, 68.6, 67.2, 67.6, 68.2, 68.5, 68.4, 68.9],
+        weeklyAnchors: [64.0, 66.2, 68.5, 70.1, 68.8, 66.5, 67.9, 67.2, 68.1, 68.4, 68.6, 68.9],
+        overlays: {
+          triangle: { startIdx: 14, endIdx: 56, top1: 69.2, top2: 68.8, bot1: 66.4, bot2: 68.1 },
+          zone: { y1: 68.8, y2: 69.4, label: `Range Resistance` }
+        },
+        levels: { support: `67.80`, resistance: `69.40`, threat: `66.90`, regime: `Oct 2026` },
+        commentary: `Pressing the upper edge of a contracting triangle near 68.90 as the Dollar cools off.`
+      },
+      {
+        ticker: `INDA`, name: `iShares MSCI India`, category: `Global Markets`,
+        price: 56.40, changePct: 0.62, changeAbs: `+0.35`, bias: `positive`,
+        patterns: [`Price Channels`, `Shelf`, `Trendline`],
+        anchors: [52.8, 53.6, 54.4, 53.9, 54.8, 55.5, 55.1, 55.4, 55.2, 55.8, 56.0, 56.4],
+        weeklyAnchors: [48.0, 49.8, 51.5, 52.8, 53.6, 54.4, 54.0, 55.1, 55.4, 55.7, 56.1, 56.4],
+        overlays: {
+          channel: { startIdx: 4, endIdx: 59, lowStart: 52.5, lowEnd: 55.5, width: 1.4 },
+          shelf: { startIdx: 32, endIdx: 50, y1: 55.0, y2: 55.6, label: `Mid-Channel Shelf` },
+          trendline: { startIdx: 4, endIdx: 59, y1: 52.5, y2: 55.5, label: `Channel Support` }
+        },
+        levels: { support: `55.40`, resistance: `57.00`, threat: `54.70`, regime: `Aug 2026` },
+        commentary: `Maintains orderly higher lows inside a rising channel after resolving a brief November shelf.`
+      },
+      {
+        ticker: `KWEB`, name: `KraneShares CSI China Internet`, category: `Global Markets`,
+        price: 31.45, changePct: 1.85, changeAbs: `+0.57`, bias: `positive`,
+        patterns: [`Regime Start`, `Cup and Handle`, `Horizontal Zone`],
+        anchors: [31.2, 29.4, 27.6, 26.8, 27.5, 29.1, 30.6, 31.1, 30.2, 29.9, 30.7, 31.45],
+        weeklyAnchors: [24.0, 25.5, 23.8, 26.2, 32.5, 29.4, 26.8, 28.9, 30.8, 29.9, 30.6, 31.45],
+        overlays: {
+          regime: { idx: 16, label: `Regime Start: Policy Reset` },
+          cup: { startIdx: 4, midIdx: 19, endIdx: 41, rim: 31.1, bottom: 26.7, handleEnd: 53, handleLow: 29.8 },
+          zone: { y1: 30.9, y2: 31.5, label: `31.10 Breakout Zone` }
+        },
+        levels: { support: `29.85`, resistance: `33.20`, threat: `29.10`, regime: `Oct 2026` },
+        commentary: `Following a clear regime start in autumn, KWEB formed a rounded cup-and-handle beneath 31.10 and is lifting off the handle on rising volume.`
+      },
+
+      // --- BREADTH & SENTIMENT GALLERY CARDS (6) ---
+      {
+        ticker: `$NYSI`, name: `McClellan Summation Index`, category: `Breadth & Sentiment`,
+        price: 412.00, changePct: 4.83, changeAbs: `+19.00`, bias: `positive`,
+        patterns: [`Trendline`, `Regime Start`, `Horizontal Zone`],
+        anchors: [120, 65, -40, -110, -35, 85, 190, 265, 310, 355, 392, 412],
+        weeklyAnchors: [280, 190, 40, -120, -240, -80, 110, 220, 290, 340, 385, 412],
+        overlays: {
+          regime: { idx: 18, label: `Regime Start: Zero Cross` },
+          trendline: { startIdx: 18, endIdx: 59, y1: -110, y2: 412, label: `Rising Summation Slope` },
+          zone: { y1: -15, y2: 15, label: `Zero Line Pivot` }
+        },
+        levels: { support: `265`, resistance: `620`, threat: `240`, regime: `Oct 2026` },
+        commentary: `Turned up decisively from -110 and crossed zero, confirming intermediate-term NYSE breadth expansion.`
+      },
+      {
+        ticker: `NYAD-OSC`, name: `10-Day Overbought/Oversold Oscillator`, category: `Breadth & Sentiment`,
+        price: 148.00, changePct: 12.12, changeAbs: `+16.00`, bias: `neutral`,
+        patterns: [`Horizontal Zone`, `Threat Line`],
+        anchors: [-280, -340, -210, -45, 165, 295, 220, 110, 45, 95, 132, 148],
+        weeklyAnchors: [-180, -310, -220, 80, 240, 310, 190, 60, -40, 75, 120, 148],
+        overlays: {
+          zone: { y1: 240, y2: 310, label: `Overbought Territory` },
+          threat: { startIdx: 26, endIdx: 59, y1: 295, y2: 175, label: `Lower Peak Divergence Line` }
+        },
+        levels: { support: `-120`, resistance: `+295`, threat: `+40`, regime: `Nov 2026` },
+        commentary: `Dropping -500 readings from 10 days ago gives short-term relief, but watch whether this rally can beat the prior +295 peak—otherwise a negative divergence forms.`
+      },
+      {
+        ticker: `NH/NL`, name: `NYSE 52-Week New Highs / New Lows`, category: `Breadth & Sentiment`,
+        price: 104.00, changePct: 8.33, changeAbs: `+8.00`, bias: `positive`,
+        patterns: [`Trendline`, `Horizontal Zone`],
+        anchors: [-35, -62, -18, 12, 48, 86, 72, 64, 78, 89, 96, 104],
+        weeklyAnchors: [-90, -140, -40, 25, 80, 120, 65, 55, 72, 85, 95, 104],
+        overlays: {
+          trendline: { startIdx: 8, endIdx: 59, y1: -62, y2: 104, label: `Expanding Net Highs` },
+          zone: { y1: 95, y2: 115, label: `Healthy Bull Band` }
+        },
+        levels: { support: `+60`, resistance: `+160`, threat: `+25`, regime: `Oct 2026` },
+        commentary: `Net New Highs (142 Highs minus 38 Lows = +104) are expanding alongside price. As Helene notes, bull rallies need expanding new highs to stay healthy.`
+      },
+      {
+        ticker: `DELTA`, name: `DELTA Market Sentiment`, category: `Breadth & Sentiment`,
+        price: 62.40, changePct: 2.13, changeAbs: `+1.30`, bias: `neutral`,
+        patterns: [`Price Channels`, `Horizontal Zone`],
+        anchors: [44, 41, 38, 42, 49, 54, 52, 56, 58, 60, 61.1, 62.4],
+        weeklyAnchors: [34, 38, 45, 52, 48, 41, 38, 46, 54, 58, 61, 62.4],
+        overlays: {
+          channel: { startIdx: 10, endIdx: 59, lowStart: 38, lowEnd: 59.5, width: 5.5 },
+          zone: { y1: 68, y2: 74, label: `Crowded Optimism Zone` }
+        },
+        levels: { support: `54.0%`, resistance: `70.0%`, threat: `72.0%`, regime: `Oct 2026` },
+        commentary: `Climbing steadily from October’s 38% washout toward 62.4%. Not yet at the 70%+ contrarian warning zone, leaving room for short-term swings.`
+      },
+      {
+        ticker: `INSIDER`, name: `Insider Transaction Ratio`, category: `Breadth & Sentiment`,
+        price: 16.80, changePct: 3.07, changeAbs: `+0.50`, bias: `neutral`,
+        patterns: [`Horizontal Zone`, `Shelf`],
+        anchors: [12.4, 13.1, 14.5, 15.2, 16.0, 15.8, 16.4, 16.1, 16.9, 16.5, 16.6, 16.8],
+        weeklyAnchors: [10.5, 11.8, 13.2, 14.8, 16.2, 15.5, 16.4, 16.0, 16.7, 16.4, 16.6, 16.8],
+        overlays: {
+          zone: { y1: 19.5, y2: 21.5, label: `Heavy Selling Threshold` },
+          shelf: { startIdx: 24, endIdx: 58, y1: 15.8, y2: 17.0, label: `Neutral Band` }
+        },
+        levels: { support: `12.0:1`, resistance: `20.0:1`, threat: `20.5:1`, regime: `Sep 2026` },
+        commentary: `At 16.8:1 (sales to buys), corporate insiders sit comfortably in neutral territory—neither panicked buying (<12:1) nor aggressive distribution (>20:1).`
+      },
+      {
+        ticker: `CITI-PE`, name: `Citi Panic / Euphoria Model`, category: `Breadth & Sentiment`,
+        price: 0.34, changePct: 6.25, changeAbs: `+0.02`, bias: `caution`,
+        patterns: [`Threat Line`, `Horizontal Zone`, `Trendline`],
+        anchors: [0.04, 0.08, 0.14, 0.19, 0.24, 0.27, 0.25, 0.28, 0.30, 0.31, 0.33, 0.34],
+        weeklyAnchors: [-0.18, -0.08, 0.05, 0.14, 0.22, 0.16, 0.12, 0.20, 0.26, 0.30, 0.32, 0.34],
+        overlays: {
+          zone: { y1: 0.41, y2: 0.48, label: `Euphoria Warning (>+0.41)` },
+          threat: { startIdx: 12, endIdx: 59, y1: 0.41, y2: 0.41, label: `Euphoria Threshold +0.41` },
+          trendline: { startIdx: 4, endIdx: 59, y1: 0.04, y2: 0.34, label: `Rising Complacency` }
+        },
+        levels: { support: `+0.18`, resistance: `+0.41`, threat: `+0.41`, regime: `Aug 2026` },
+        commentary: `Approaching the +0.41 Euphoria threshold after four months of rising optimism. Contrarians tighten stops whenever sentiment edges into euphoria alongside narrow breadth.`
+      }
+    ];
+
+    const CATEGORIES = [
+      `All`,
+      `Major Indexes`,
+      `Sectors & Industry`,
+      `Metals & Macro`,
+      `Global Markets`,
+      `Breadth & Sentiment`,
+      `Watchlist`
+    ];
+
+    // =========================================================================
+    // 3. DETERMINISTIC OHLC BAR GENERATOR
+    // =========================================================================
+    function hashStr(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function makeRng(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function generateBars(inst, mode) {
+      const anchors = mode === `weekly-tech` ? inst.weeklyAnchors : inst.anchors;
+      const count = mode === `weekly-tech` ? 52 : 60;
+      const rng = makeRng(hashStr(inst.ticker + `:` + mode));
+      const bars = [];
+
+      // Estimate typical volatility scale
+      const minA = Math.min(...anchors);
+      const maxA = Math.max(...anchors);
+      const span = Math.max(maxA - minA, Math.abs(inst.price) * 0.05, 0.2);
+      const noiseScale = span * (mode === `weekly-tech` ? 0.055 : 0.042);
+
+      let prevClose = anchors[0];
+      const baseDate = new Date(2026, 11, 5); // Dec 5, 2026
+
+      for (let i = 0; i < count; i++) {
+        const t = (i / (count - 1)) * (anchors.length - 1);
+        const idx0 = Math.floor(t);
+        const idx1 = Math.min(idx0 + 1, anchors.length - 1);
+        const frac = t - idx0;
+        const target = anchors[idx0] * (1 - frac) + anchors[idx1] * frac;
+
+        const open = i === 0 ? target - (rng() - 0.5) * noiseScale : prevClose;
+        const closeJitter = (i === count - 1) ? 0 : (rng() - 0.5) * noiseScale * 1.1;
+        const close = (i === count - 1) ? inst.price : target + closeJitter;
+
+        const bodyHi = Math.max(open, close);
+        const bodyLo = Math.min(open, close);
+        const wickUp = rng() * noiseScale * 0.9;
+        const wickDn = rng() * noiseScale * 0.9;
+
+        const d = new Date(baseDate);
+        if (mode === `weekly-tech`) {
+          d.setDate(d.getDate() - (count - 1 - i) * 7);
+        } else {
+          d.setDate(d.getDate() - Math.round((count - 1 - i) * 1.4));
+        }
+
+        const label = d.toLocaleDateString(`en-US`, { month: `short`, day: `numeric` });
+
+        bars.push({
+          idx: i,
+          date: label,
+          open: open,
+          high: bodyHi + wickUp,
+          low: bodyLo - wickDn,
+          close: close
+        });
+        prevClose = close;
+      }
+
+      // Compute 20 & 50 simple moving averages
+      for (let i = 0; i < bars.length; i++) {
+        let sum20 = 0;
+        const n20 = Math.min(i + 1, 14);
+        for (let k = i - n20 + 1; k <= i; k++) sum20 += bars[k].close;
+        bars[i].sma20 = sum20 / n20;
+
+        let sum50 = 0;
+        const n50 = Math.min(i + 1, 32);
+        for (let k = i - n50 + 1; k <= i; k++) sum50 += bars[k].close;
+        bars[i].sma50 = sum50 / n50;
+      }
+      return bars;
+    }
+
+    function formatPrice(val, ticker) {
+      if (ticker === `CITI-PE`) return (val >= 0 ? `+` : ``) + val.toFixed(2);
+      if (Math.abs(val) >= 1000) return val.toLocaleString(`en-US`, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (Math.abs(val) >= 100) return val.toFixed(2);
+      return val.toFixed(2);
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    const appState = {
+      viewMode: `daily-tech`, // 'daily-candles' | 'daily-tech' | 'weekly-tech'
+      selectedTicker: `SPX`,
+      searchQuery: ``,
+      activeCategory: `All`,
+      activePattern: `All`,
+      activeBias: `all`,
+      watchlist: [`SPX`, `SOX`, `IWM`, `XBI`],
+      layers: {
+        trendlines: true,
+        zones: true,
+        threats: true,
+        patterns: true,
+        mas: true
+      },
+      oscScenario: `softening`,
+      oscTodayAD: -300,
+      nhnlMode: `current`,
+      activeHoverBar: null
+    };
+
+    const OSC_SCENARIOS = {
+      softening: {
+        label: `Primer Example: Softening Downside`,
+        prior10: [-500, -420, -310, -180, -240, -390, -440, -360, -280, -340],
+        today: -300
+      },
+      accelerating: {
+        label: `Primer Example: Accelerating Downside`,
+        prior10: [-500, -420, -310, -180, -240, -390, -440, -360, -480, -560],
+        today: -700
+      },
+      'neg-div': {
+        label: `Negative Divergence Rally Peak`,
+        prior10: [640, 520, 410, 290, 180, 240, 310, 195, 140, 125],
+        today: 110
+      },
+      'dec-study': {
+        label: `Dec 2026 Current Market Study`,
+        prior10: [-500, -210, 140, 380, 490, 310, 185, 290, 215, 160],
+        today: 180
+      }
+    };
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          viewMode: appState.viewMode,
+          selectedTicker: appState.selectedTicker,
+          searchQuery: appState.searchQuery,
+          activeCategory: appState.activeCategory,
+          activePattern: appState.activePattern,
+          activeBias: appState.activeBias,
+          watchlist: appState.watchlist,
+          layers: appState.layers,
+          oscScenario: appState.oscScenario,
+          oscTodayAD: appState.oscTodayAD,
+          nhnlMode: appState.nhnlMode
+        });
+      } catch (e) {
+        // Ignore persistence errors in non-host environments
+      }
+    }
+
+    async function loadSavedState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== `function`) return;
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (!saved) return;
+        if (saved.viewMode) appState.viewMode = saved.viewMode;
+        if (saved.selectedTicker && INSTRUMENTS.some(i => i.ticker === saved.selectedTicker)) {
+          appState.selectedTicker = saved.selectedTicker;
+        }
+        if (typeof saved.searchQuery === `string`) appState.searchQuery = saved.searchQuery;
+        if (saved.activeCategory) appState.activeCategory = saved.activeCategory;
+        if (saved.activePattern) appState.activePattern = saved.activePattern;
+        if (saved.activeBias) appState.activeBias = saved.activeBias;
+        if (Array.isArray(saved.watchlist)) appState.watchlist = saved.watchlist;
+        if (saved.layers) appState.layers = Object.assign({}, appState.layers, saved.layers);
+        if (saved.oscScenario && OSC_SCENARIOS[saved.oscScenario]) appState.oscScenario = saved.oscScenario;
+        if (typeof saved.oscTodayAD === `number`) appState.oscTodayAD = saved.oscTodayAD;
+        if (saved.nhnlMode) appState.nhnlMode = saved.nhnlMode;
+      } catch (e) {
+        // Fallback to defaults
+      }
+    }
+
+    // =========================================================================
+    // 5. SVG CHART RENDERER (Candlesticks + Technical Overlays)
+    // =========================================================================
+    function buildChartSVG(inst, mode, options) {
+      const isLarge = options.large === true;
+      const W = isLarge ? 780 : 360;
+      const H = isLarge ? 360 : 165;
+      const pad = isLarge
+        ? { top: 20, right: 64, bottom: 28, left: 10 }
+        : { top: 10, right: 44, bottom: 18, left: 6 };
+
+      const bars = generateBars(inst, mode);
+      const showTech = mode !== `daily-candles`;
+      const layers = options.layers || { trendlines: true, zones: true, threats: true, patterns: true, mas: true };
+
+      // Calculate Y domain covering bars and overlays
+      let yMin = Infinity;
+      let yMax = -Infinity;
+      for (const b of bars) {
+        if (b.low < yMin) yMin = b.low;
+        if (b.high > yMax) yMax = b.high;
+      }
+      const ov = inst.overlays || {};
+      if (showTech && mode !== `weekly-tech`) {
+        if (ov.zone) {
+          yMin = Math.min(yMin, ov.zone.y1);
+          yMax = Math.max(yMax, ov.zone.y2);
+        }
+        if (ov.threat) {
+          yMin = Math.min(yMin, ov.threat.y1, ov.threat.y2);
+          yMax = Math.max(yMax, ov.threat.y1, ov.threat.y2);
+        }
+      }
+      const yPad = (yMax - yMin) * 0.1 || 1;
+      yMin -= yPad;
+      yMax += yPad;
+
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      function xOf(idx) {
+        return pad.left + ((idx + 0.5) / bars.length) * plotW;
+      }
+      function yOf(val) {
+        return pad.top + ((yMax - val) / (yMax - yMin)) * plotH;
+      }
+
+      let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${inst.ticker} candlestick chart">`;
+
+      // Horizontal Gridlines
+      const gridCount = isLarge ? 5 : 3;
+      for (let g = 0; g <= gridCount; g++) {
+        const val = yMin + (g / gridCount) * (yMax - yMin);
+        const y = yOf(val).toFixed(1);
+        svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--outline-variant)" stroke-width="1" />`;
+        if (isLarge || g === 0 || g === gridCount) {
+          svg += `<text x="${W - pad.right + 6}" y="${parseFloat(y) + 3}" font-family="var(--font-label)" font-size="${isLarge ? 11 : 9.5}" font-weight="600" fill="var(--on-surface-variant)">${formatPrice(val, inst.ticker)}</text>`;
+        }
+      }
+
+      // Technical Overlays (Behind candlesticks: Zones & Shelves & Channels)
+      if (showTech) {
+        const scaleFactor = mode === `weekly-tech` ? 1 : 1;
+        // Horizontal Zone
+        if (layers.zones && ov.zone) {
+          const zy1 = yOf(ov.zone.y2);
+          const zy2 = yOf(ov.zone.y1);
+          const zh = Math.max(zy2 - zy1, 4);
+          svg += `<rect x="${pad.left}" y="${zy1.toFixed(1)}" width="${plotW}" height="${zh.toFixed(1)}" fill="var(--primary-container)" fill-opacity="0.55" />`;
+          svg += `<line x1="${pad.left}" y1="${zy1.toFixed(1)}" x2="${W - pad.right}" y2="${zy1.toFixed(1)}" stroke="var(--primary)" stroke-width="1" stroke-dasharray="3 3" />`;
+          if (isLarge) {
+            svg += `<text x="${pad.left + 6}" y="${(zy1 + 12).toFixed(1)}" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--on-primary-container)">${ov.zone.label}</text>`;
+          }
+        }
+
+        // Shelf
+        if (layers.zones && ov.shelf) {
+          const sx1 = xOf(ov.shelf.startIdx);
+          const sx2 = xOf(ov.shelf.endIdx);
+          const sy1 = yOf(ov.shelf.y2);
+          const sy2 = yOf(ov.shelf.y1);
+          svg += `<rect x="${sx1.toFixed(1)}" y="${sy1.toFixed(1)}" width="${Math.max(sx2 - sx1, 8).toFixed(1)}" height="${Math.max(sy2 - sy1, 4).toFixed(1)}" fill="var(--surface-container)" fill-opacity="0.7" stroke="var(--secondary)" stroke-width="1" />`;
+          if (isLarge) {
+            svg += `<text x="${sx1.toFixed(1)}" y="${(sy1 - 4).toFixed(1)}" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--secondary)">${ov.shelf.label}</text>`;
+          }
+        }
+
+        // Price Channel
+        if (layers.trendlines && ov.channel) {
+          const c = ov.channel;
+          const x1 = xOf(c.startIdx);
+          const x2 = xOf(c.endIdx);
+          const yBot1 = yOf(c.lowStart);
+          const yBot2 = yOf(c.lowEnd);
+          const yTop1 = yOf(c.lowStart + c.width);
+          const yTop2 = yOf(c.lowEnd + c.width);
+          svg += `<polygon points="${x1},${yTop1} ${x2},${yTop2} ${x2},${yBot2} ${x1},${yBot1}" fill="var(--surface-container-low)" fill-opacity="0.55" />`;
+          svg += `<line x1="${x1}" y1="${yTop1}" x2="${x2}" y2="${yTop2}" stroke="var(--data-3)" stroke-width="${isLarge ? 2 : 1.5}" />`;
+          svg += `<line x1="${x1}" y1="${yBot1}" x2="${x2}" y2="${yBot2}" stroke="var(--data-3)" stroke-width="${isLarge ? 2 : 1.5}" />`;
+        }
+
+        // Regime Start
+        if (layers.patterns && ov.regime) {
+          const rx = xOf(ov.regime.idx);
+          svg += `<line x1="${rx.toFixed(1)}" y1="${pad.top}" x2="${rx.toFixed(1)}" y2="${H - pad.bottom}" stroke="var(--data-4)" stroke-width="1.5" stroke-dasharray="4 3" />`;
+          if (isLarge) {
+            svg += `<text x="${(rx + 4).toFixed(1)}" y="${pad.top + 11}" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--warning)">${ov.regime.label}</text>`;
+          }
+        }
+      }
+
+      // Moving Averages (shown in Daily Candlesticks AND when toggled on in Technicals)
+      if (!showTech || layers.mas) {
+        let d20 = ``;
+        let d50 = ``;
+        bars.forEach((b, i) => {
+          const cmd = i === 0 ? `M` : `L`;
+          d20 += `${cmd}${xOf(i).toFixed(1)},${yOf(b.sma20).toFixed(1)} `;
+          d50 += `${cmd}${xOf(i).toFixed(1)},${yOf(b.sma50).toFixed(1)} `;
+        });
+        svg += `<path d="${d50}" fill="none" stroke="var(--data-context)" stroke-width="${isLarge ? 1.6 : 1.2}" />`;
+        svg += `<path d="${d20}" fill="none" stroke="var(--data-3)" stroke-width="${isLarge ? 1.5 : 1.1}" stroke-opacity="0.85" />`;
+      }
+
+      // Candlesticks (Square Broadsheet style: teal up, claret down)
+      const candleW = Math.max(plotW / bars.length * 0.58, isLarge ? 4 : 2.2);
+      bars.forEach((b) => {
+        const cx = xOf(b.idx);
+        const isUp = b.close >= b.open;
+        const color = isUp ? `var(--data-2)` : `var(--data-1)`;
+        const yHi = yOf(b.high);
+        const yLo = yOf(b.low);
+        const yTop = yOf(Math.max(b.open, b.close));
+        const yBot = yOf(Math.min(b.open, b.close));
+        const bodyH = Math.max(yBot - yTop, 1.5);
+
+        svg += `<line x1="${cx.toFixed(1)}" y1="${yHi.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yLo.toFixed(1)}" stroke="${color}" stroke-width="${isLarge ? 1.3 : 1}" />`;
+        svg += `<rect x="${(cx - candleW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${candleW.toFixed(1)}" height="${bodyH.toFixed(1)}" fill="${isUp ? `var(--background)` : color}" stroke="${color}" stroke-width="${isLarge ? 1.3 : 1}" />`;
+      });
+
+      // Foreground Technical Overlays (Thick Lines, Threat Lines, Pattern Geometry)
+      if (showTech) {
+        if (layers.trendlines && ov.trendline) {
+          const t = ov.trendline;
+          svg += `<line x1="${xOf(t.startIdx).toFixed(1)}" y1="${yOf(t.y1).toFixed(1)}" x2="${xOf(t.endIdx).toFixed(1)}" y2="${yOf(t.y2).toFixed(1)}" stroke="var(--on-surface)" stroke-width="${isLarge ? 2.4 : 1.8}" />`;
+        }
+
+        if (layers.patterns && ov.triangle) {
+          const tr = ov.triangle;
+          const x1 = xOf(tr.startIdx);
+          const x2 = xOf(tr.endIdx);
+          svg += `<line x1="${x1.toFixed(1)}" y1="${yOf(tr.top1).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yOf(tr.top2).toFixed(1)}" stroke="var(--data-3)" stroke-width="${isLarge ? 2.2 : 1.6}" />`;
+          svg += `<line x1="${x1.toFixed(1)}" y1="${yOf(tr.bot1).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yOf(tr.bot2).toFixed(1)}" stroke="var(--data-3)" stroke-width="${isLarge ? 2.2 : 1.6}" />`;
+        }
+
+        if (layers.patterns && ov.flag) {
+          const f = ov.flag;
+          const x1 = xOf(f.startIdx);
+          const x2 = xOf(f.endIdx);
+          svg += `<line x1="${x1.toFixed(1)}" y1="${yOf(f.top1).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yOf(f.top2).toFixed(1)}" stroke="var(--data-2)" stroke-width="${isLarge ? 2 : 1.5}" />`;
+          svg += `<line x1="${x1.toFixed(1)}" y1="${yOf(f.bot1).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yOf(f.bot2).toFixed(1)}" stroke="var(--data-2)" stroke-width="${isLarge ? 2 : 1.5}" />`;
+        }
+
+        if (layers.patterns && ov.cup) {
+          const cp = ov.cup;
+          const xStart = xOf(cp.startIdx);
+          const xMid = xOf(cp.midIdx);
+          const xEnd = xOf(cp.endIdx);
+          const yRim = yOf(cp.rim);
+          const yBot = yOf(cp.bottom);
+          svg += `<path d="M ${xStart.toFixed(1)},${yRim.toFixed(1)} Q ${xMid.toFixed(1)},${(yBot + 16).toFixed(1)} ${xEnd.toFixed(1)},${yRim.toFixed(1)}" fill="none" stroke="var(--data-2)" stroke-width="${isLarge ? 2.2 : 1.6}" stroke-dasharray="5 3" />`;
+          const xH = xOf(cp.handleEnd);
+          const yH = yOf(cp.handleLow);
+          svg += `<path d="M ${xEnd.toFixed(1)},${yRim.toFixed(1)} Q ${((xEnd + xH) / 2).toFixed(1)},${(yH + 6).toFixed(1)} ${xH.toFixed(1)},${yRim.toFixed(1)}" fill="none" stroke="var(--data-2)" stroke-width="${isLarge ? 2 : 1.5}" />`;
+          if (isLarge) {
+            svg += `<text x="${xMid.toFixed(1)}" y="${(yBot + 14).toFixed(1)}" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--secondary)">Cup &amp; Handle</text>`;
+          }
+        }
+
+        if (layers.patterns && ov.hs) {
+          const hs = ov.hs;
+          const pts = [
+            [xOf(hs.lsIdx), yOf(hs.lsY), `LS`],
+            [xOf(hs.headIdx), yOf(hs.headY), `H`],
+            [xOf(hs.rsIdx), yOf(hs.rsY), `RS`]
+          ];
+          pts.forEach(([px, py, lbl]) => {
+            svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isLarge ? 4.5 : 3}" fill="var(--primary)" />`;
+            if (isLarge) {
+              svg += `<text x="${px.toFixed(1)}" y="${(py - 8).toFixed(1)}" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--primary)">${lbl}</text>`;
+            }
+          });
+          svg += `<line x1="${xOf(hs.lsIdx - 4).toFixed(1)}" y1="${yOf(hs.neck1).toFixed(1)}" x2="${xOf(58).toFixed(1)}" y2="${yOf(hs.neck2).toFixed(1)}" stroke="var(--primary)" stroke-width="${isLarge ? 2 : 1.4}" stroke-dasharray="4 3" />`;
+        }
+
+        if (layers.patterns && ov.doubleTop) {
+          const dt = ov.doubleTop;
+          const x1 = xOf(dt.idx1);
+          const x2 = xOf(dt.idx2);
+          const y1 = yOf(dt.y);
+          svg += `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="${isLarge ? 4 : 2.8}" fill="var(--data-3)" />`;
+          svg += `<circle cx="${x2.toFixed(1)}" cy="${y1.toFixed(1)}" r="${isLarge ? 4 : 2.8}" fill="var(--data-3)" />`;
+          svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--data-3)" stroke-width="${isLarge ? 2 : 1.4}" stroke-dasharray="3 2" />`;
+        }
+
+        if (layers.threats && ov.threat) {
+          const th = ov.threat;
+          const tx1 = xOf(th.startIdx);
+          const tx2 = xOf(th.endIdx);
+          const ty1 = yOf(th.y1);
+          const ty2 = yOf(th.y2);
+          svg += `<line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="var(--primary)" stroke-width="${isLarge ? 2.4 : 1.8}" stroke-dasharray="6 3" />`;
+          if (isLarge) {
+            svg += `<text x="${(tx1 + 4).toFixed(1)}" y="${(ty1 + 13).toFixed(1)}" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--primary)">${th.label}</text>`;
+          }
+        }
+      }
+
+      // Date Axis Ticks (large chart)
+      if (isLarge) {
+        const tickIdxs = [0, 15, 30, 45, bars.length - 1];
+        tickIdxs.forEach(idx => {
+          const b = bars[idx];
+          if (!b) return;
+          svg += `<text x="${xOf(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--on-surface-variant)">${b.date}</text>`;
+        });
+
+        // Crosshair Layer (empty initially, updated on hover)
+        svg += `<line id="insp-cross-x" x1="0" y1="${pad.top}" x2="0" y2="${H - pad.bottom}" stroke="var(--on-surface)" stroke-width="1" stroke-dasharray="2 2" visibility="hidden" />`;
+        svg += `<line id="insp-cross-y" x1="${pad.left}" y1="0" x2="${W - pad.right}" y2="0" stroke="var(--on-surface)" stroke-width="1" stroke-dasharray="2 2" visibility="hidden" />`;
+        svg += `<rect id="insp-hit-rect" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />`;
+      }
+
+      svg += `</svg>`;
+      return { svg, bars, pad, plotW, plotH, W, H, yMin, yMax };
+    }
+
+    // =========================================================================
+    // 6. RENDER INSPECTOR WORKBENCH
+    // =========================================================================
+    let currentInspectorMeta = null;
+
+    function renderInspector() {
+      const inst = INSTRUMENTS.find(i => i.ticker === appState.selectedTicker) || INSTRUMENTS[0];
+      const modeLabel = appState.viewMode === `daily-candles`
+        ? `Daily Candlesticks`
+        : appState.viewMode === `weekly-tech`
+          ? `Weekly Technicals`
+          : `Daily Technicals`;
+
+      const headingEl = document.getElementById(`insp-heading`);
+      if (headingEl) headingEl.textContent = `${inst.name} (${inst.ticker}) — ${modeLabel}`;
+
+      const catEl = document.getElementById(`insp-category`);
+      if (catEl) catEl.textContent = `${inst.category} · ${inst.ticker}`;
+
+      const priceEl = document.getElementById(`insp-price`);
+      if (priceEl) priceEl.textContent = formatPrice(inst.price, inst.ticker);
+
+      const deltaEl = document.getElementById(`insp-delta`);
+      if (deltaEl) {
+        const sign = inst.changePct >= 0 ? `+` : ``;
+        deltaEl.textContent = `${sign}${inst.changePct.toFixed(2)}% (${inst.changeAbs})`;
+        deltaEl.className = `kpi-delta tabular ${inst.changePct >= 0 ? `pos` : `neg`}`;
+      }
+
+      const biasEl = document.getElementById(`insp-bias-tag`);
+      if (biasEl) {
+        biasEl.textContent = inst.bias === `positive` ? `Positive Setup` : inst.bias === `caution` ? `Caution / Divergence` : `Consolidating`;
+        biasEl.className = `tag ${inst.bias === `caution` ? `tag-claret` : ``}`;
+      }
+
+      const tfLabel = document.getElementById(`insp-timeframe-label`);
+      if (tfLabel) {
+        tfLabel.textContent = appState.viewMode === `weekly-tech`
+          ? `52-Week Structural OHLC · Hover or use ← / → keys`
+          : `60-Session Daily OHLC · Hover or use ← / → keys`;
+      }
+
+      const starBtn = document.getElementById(`insp-star-btn`);
+      if (starBtn) {
+        const isStarred = appState.watchlist.includes(inst.ticker);
+        starBtn.textContent = isStarred ? `★ In Watchlist` : `☆ Add to Watchlist`;
+        starBtn.className = `btn btn-compact ${isStarred ? `btn-primary` : ``}`;
+      }
+
+      const banner = document.getElementById(`candlestick-mode-banner`);
+      if (banner) {
+        banner.style.display = appState.viewMode === `daily-candles` ? `flex` : `none`;
+      }
+
+      const layerBar = document.getElementById(`insp-layer-toggles`);
+      if (layerBar) {
+        layerBar.style.display = appState.viewMode === `daily-candles` ? `none` : `flex`;
+      }
+
+      const wrap = document.getElementById(`insp-chart-wrap`);
+      if (wrap) {
+        const chartObj = buildChartSVG(inst, appState.viewMode, { large: true, layers: appState.layers });
+        wrap.innerHTML = chartObj.svg;
+        currentInspectorMeta = Object.assign({ inst }, chartObj);
+        attachInspectorCrosshair(wrap, currentInspectorMeta);
+        updateOhlcReadout(chartObj.bars[chartObj.bars.length - 1], inst.ticker);
+      }
+
+      const chipsEl = document.getElementById(`insp-pattern-chips`);
+      if (chipsEl) {
+        chipsEl.innerHTML = inst.patterns.map(p =>
+          `<button type="button" class="pattern-link-btn" onclick="jumpToPatternFilter('${p}')">${p}</button>`
+        ).join(``);
+      }
+
+      const commEl = document.getElementById(`insp-commentary`);
+      if (commEl) commEl.textContent = inst.commentary;
+
+      const levelsEl = document.getElementById(`insp-levels-body`);
+      if (levelsEl) {
+        levelsEl.innerHTML = `
+          <tr><td>Support / Shelf</td><td class="num">${inst.levels.support}</td></tr>
+          <tr><td>Resistance / Zone</td><td class="num">${inst.levels.resistance}</td></tr>
+          <tr><td>Threat Line (Invalidation)</td><td class="num">${inst.levels.threat}</td></tr>
+          <tr><td>Regime Start Reference</td><td class="num">${inst.levels.regime}</td></tr>
+        `;
+      }
+    }
+
+    function updateOhlcReadout(bar, ticker) {
+      const readout = document.getElementById(`insp-ohlc-readout`);
+      if (!readout || !bar) return;
+      readout.innerHTML = `
+        <span><strong>${bar.date}</strong></span>
+        <span>O: <strong>${formatPrice(bar.open, ticker)}</strong></span>
+        <span>H: <strong>${formatPrice(bar.high, ticker)}</strong></span>
+        <span>L: <strong>${formatPrice(bar.low, ticker)}</strong></span>
+        <span>C: <strong>${formatPrice(bar.close, ticker)}</strong></span>
+        <span>SMA20: <strong>${formatPrice(bar.sma20, ticker)}</strong></span>
+      `;
+    }
+
+    function attachInspectorCrosshair(wrap, meta) {
+      const svg = wrap.querySelector(`svg`);
+      const hitRect = wrap.querySelector(`#insp-hit-rect`);
+      const crossX = wrap.querySelector(`#insp-cross-x`);
+      const crossY = wrap.querySelector(`#insp-cross-y`);
+      if (!svg || !hitRect || !crossX || !crossY) return;
+
+      function showAtBar(idx) {
+        const clamped = Math.max(0, Math.min(meta.bars.length - 1, idx));
+        appState.activeHoverBar = clamped;
+        const bar = meta.bars[clamped];
+        const x = meta.pad.left + ((clamped + 0.5) / meta.bars.length) * meta.plotW;
+        const y = meta.pad.top + ((meta.yMax - bar.close) / (meta.yMax - meta.yMin)) * meta.plotH;
+        crossX.setAttribute(`x1`, x.toFixed(1));
+        crossX.setAttribute(`x2`, x.toFixed(1));
+        crossY.setAttribute(`y1`, y.toFixed(1));
+        crossY.setAttribute(`y2`, y.toFixed(1));
+        crossX.setAttribute(`visibility`, `visible`);
+        crossY.setAttribute(`visibility`, `visible`);
+        updateOhlcReadout(bar, meta.inst.ticker);
+      }
+
+      function handlePointer(clientX) {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * meta.W;
+        const rel = (svgX - meta.pad.left) / meta.plotW;
+        const idx = Math.floor(rel * meta.bars.length);
+        showAtBar(idx);
+      }
+
+      hitRect.addEventListener(`mousemove`, (e) => handlePointer(e.clientX));
+      hitRect.addEventListener(`touchstart`, (e) => {
+        if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientX);
+      }, { passive: true });
+      hitRect.addEventListener(`mouseleave`, () => {
+        crossX.setAttribute(`visibility`, `hidden`);
+        crossY.setAttribute(`visibility`, `hidden`);
+        updateOhlcReadout(meta.bars[meta.bars.length - 1], meta.inst.ticker);
+      });
+
+      wrap.onkeydown = function (e) {
+        if (e.key === `ArrowLeft`) {
+          e.preventDefault();
+          const cur = appState.activeHoverBar !== null ? appState.activeHoverBar : meta.bars.length - 1;
+          showAtBar(cur - 1);
+        } else if (e.key === `ArrowRight`) {
+          e.preventDefault();
+          const cur = appState.activeHoverBar !== null ? appState.activeHoverBar : meta.bars.length - 1;
+          showAtBar(cur + 1);
+        }
+      };
+    }
+
+    // =========================================================================
+    // 7. GALLERY FILTERING & RENDERING
+    // =========================================================================
+    function getFilteredInstruments() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      return INSTRUMENTS.filter(inst => {
+        if (appState.activeCategory === `Watchlist`) {
+          if (!appState.watchlist.includes(inst.ticker)) return false;
+        } else if (appState.activeCategory !== `All`) {
+          if (inst.category !== appState.activeCategory) return false;
+        }
+
+        if (appState.activePattern !== `All`) {
+          if (!inst.patterns.includes(appState.activePattern)) return false;
+        }
+
+        if (appState.activeBias !== `all`) {
+          if (inst.bias !== appState.activeBias) return false;
+        }
+
+        if (q) {
+          const hay = `${inst.ticker} ${inst.name} ${inst.category} ${inst.patterns.join(` `)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function renderFilterBars() {
+      const catBar = document.getElementById(`category-bar`);
+      if (catBar) {
+        catBar.innerHTML = CATEGORIES.map(cat => {
+          let count = 0;
+          if (cat === `All`) count = INSTRUMENTS.length;
+          else if (cat === `Watchlist`) count = appState.watchlist.length;
+          else count = INSTRUMENTS.filter(i => i.category === cat).length;
+
+          const active = appState.activeCategory === cat ? `active` : ``;
+          return `<button type="button" class="filter-btn ${active}" onclick="setCategoryFilter('${cat}')">${cat} (${count})</button>`;
+        }).join(``);
+      }
+
+      const patBar = document.getElementById(`pattern-bar`);
+      if (patBar) {
+        const allActive = appState.activePattern === `All` ? `pattern-active` : ``;
+        const buttons = [`<button type="button" class="filter-btn ${allActive}" onclick="setPatternFilter('All')">All Patterns</button>`];
+        PATTERNS.forEach(p => {
+          const active = appState.activePattern === p.id ? `pattern-active` : ``;
+          buttons.push(`<button type="button" class="filter-btn ${active}" onclick="setPatternFilter('${p.id}')">${p.id}</button>`);
+        });
+        patBar.innerHTML = buttons.join(``);
+      }
+
+      const callout = document.getElementById(`pattern-callout`);
+      if (callout) {
+        if (appState.activePattern !== `All`) {
+          const patObj = PATTERNS.find(p => p.id === appState.activePattern);
+          if (patObj) {
+            callout.style.display = `flex`;
+            callout.innerHTML = `
+              <span><strong>${patObj.id} (${patObj.bias}):</strong> ${patObj.desc}</span>
+              <button type="button" class="btn btn-compact" onclick="setPatternFilter('All')">Clear Pattern</button>
+            `;
+          }
+        } else {
+          callout.style.display = `none`;
+        }
+      }
+    }
+
+    function renderGallery() {
+      const list = getFilteredInstruments();
+      const grid = document.getElementById(`gallery-grid`);
+      const empty = document.getElementById(`gallery-empty`);
+      const countLbl = document.getElementById(`gallery-count-label`);
+
+      if (countLbl) {
+        countLbl.textContent = `Showing ${list.length} of ${INSTRUMENTS.length} charts`;
+      }
+
+      if (!grid || !empty) return;
+      if (list.length === 0) {
+        grid.innerHTML = ``;
+        empty.style.display = `grid`;
+        return;
+      }
+
+      empty.style.display = `none`;
+      grid.innerHTML = list.map(inst => {
+        const isSelected = inst.ticker === appState.selectedTicker;
+        const isStarred = appState.watchlist.includes(inst.ticker);
+        const sign = inst.changePct >= 0 ? `+` : ``;
+        const deltaClass = inst.changePct >= 0 ? `pos` : `neg`;
+        const chartRes = buildChartSVG(inst, appState.viewMode, { large: false, layers: appState.layers });
+        const tagsHtml = appState.viewMode === `daily-candles`
+          ? `<span class="tag" style="color: var(--on-surface-variant);">Candlesticks Only</span>`
+          : inst.patterns.map(p => `<span class="tag">${p}</span>`).join(``);
+
+        return `
+          <article class="chart-card ${isSelected ? `selected` : ``}">
+            <div class="card-head">
+              <button type="button" class="card-title-btn" onclick="selectInstrument('${inst.ticker}')">
+                <span class="card-ticker-kicker">${inst.ticker} · ${inst.category}</span>
+                <h3>${inst.name}</h3>
+              </button>
+              <div class="card-actions">
+                <div class="card-price-block">
+                  <span class="card-price tabular">${formatPrice(inst.price, inst.ticker)}</span>
+                  <span class="card-delta kpi-delta ${deltaClass} tabular">${sign}${inst.changePct.toFixed(2)}%</span>
+                </div>
+                <button type="button" class="star-btn ${isStarred ? `starred` : ``}" aria-label="Toggle ${inst.ticker} in watchlist" onclick="toggleWatchlist('${inst.ticker}')">${isStarred ? `★` : `☆`}</button>
+              </div>
+            </div>
+            <button type="button" class="card-svg-trigger" aria-label="Inspect ${inst.name} chart" onclick="selectInstrument('${inst.ticker}')">
+              ${chartRes.svg}
+            </button>
+            <div class="card-foot">
+              <div class="card-tags">${tagsHtml}</div>
+              <span class="card-ticker-kicker">${inst.bias === `caution` ? `Watch Risk` : inst.bias === `positive` ? `Positive` : `Shelf`}</span>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // 8. HELENE MEISLER 10-DAY OSCILLATOR & DROPPING NUMBERS DESK
+    // =========================================================================
+    function renderOscillatorDesk() {
+      const scenario = OSC_SCENARIOS[appState.oscScenario] || OSC_SCENARIOS.softening;
+      const prior10 = scenario.prior10; // [t-10, t-9, ..., t-1]
+      const droppingVal = prior10[0]; // t-10 being dropped today
+      const kept9 = prior10.slice(1); // 9 kept sessions (t-9 through t-1)
+      const incomingVal = appState.oscTodayAD;
+
+      const netDelta = incomingVal - droppingVal;
+      const todaySum = kept9.reduce((a, b) => a + b, 0) + incomingVal;
+      const todayAvg = Math.round(todaySum / 10);
+
+      // Update DOM KPIs
+      const dropEl = document.getElementById(`osc-dropping-val`);
+      const incEl = document.getElementById(`osc-incoming-val`);
+      const netEl = document.getElementById(`osc-net-delta`);
+      const badgeEl = document.getElementById(`osc-signal-badge`);
+      const expEl = document.getElementById(`osc-explanation`);
+      const kpiOsc = document.getElementById(`kpi-osc-val`);
+      const kpiOscNote = document.getElementById(`kpi-osc-note`);
+
+      if (dropEl) dropEl.textContent = (droppingVal > 0 ? `+` : ``) + droppingVal;
+      if (incEl) incEl.textContent = (incomingVal > 0 ? `+` : ``) + incomingVal;
+      if (netEl) {
+        netEl.textContent = (netDelta > 0 ? `+` : ``) + netDelta;
+        netEl.style.color = netDelta >= 0 ? `var(--secondary)` : `var(--primary)`;
+      }
+
+      let signalLabel = `Neutral Momentum`;
+      let explanation = ``;
+      if (incomingVal < 0 && netDelta > 0) {
+        signalLabel = `Short-Term Oversold Trough`;
+        explanation = `Even though the market is down today (${incomingVal}), dropping a worse reading of ${droppingVal} from 10 days ago adds +${netDelta} to the 10-day sum (+${(netDelta / 10).toFixed(1)} on the average)—signaling lessening downside momentum.`;
+      } else if (incomingVal < 0 && netDelta < 0) {
+        signalLabel = `Downside Momentum Expanding`;
+        explanation = `Dropping ${droppingVal} while today prints ${incomingVal} loses another ${Math.abs(netDelta)} on the oscillator. The market may be oversold, but downside momentum has not yet peaked.`;
+      } else if (incomingVal >= 0 && netDelta < 0) {
+        signalLabel = `Waning Upside Momentum`;
+        explanation = `Even on an up day (+${incomingVal}), dropping a stronger +${droppingVal} from 10 days ago subtracts ${Math.abs(netDelta)} from the oscillator—watch for a lower overbought peak (negative divergence).`;
+      } else {
+        signalLabel = `Upside Momentum Intact`;
+        explanation = `Replacing ${droppingVal} with +${incomingVal} adds +${netDelta} to the 10-day sum. Breadth momentum is actively expanding.`;
+      }
+
+      if (badgeEl) {
+        badgeEl.textContent = signalLabel;
+        badgeEl.className = `tag ${netDelta < 0 ? `tag-claret` : ``}`;
+      }
+      if (expEl) expEl.textContent = explanation;
+
+      if (appState.oscScenario === `dec-study` && kpiOsc && kpiOscNote) {
+        kpiOsc.textContent = (todayAvg > 0 ? `+` : ``) + todayAvg;
+        kpiOscNote.textContent = `Dropping ${droppingVal} → ${signalLabel}`;
+      }
+
+      // Render 10-day string table
+      const tbody = document.getElementById(`osc-string-body`);
+      if (tbody) {
+        const rows = [];
+        rows.push(`<tr><td>t - 10</td><td><span class="tag tag-claret">Dropped Today</span></td><td class="num">${droppingVal > 0 ? `+` : ``}${droppingVal}</td></tr>`);
+        kept9.forEach((v, idx) => {
+          const dayLbl = `t - ${9 - idx}`;
+          const role = idx === 0 ? `Drops Tomorrow` : `In 10-Day Avg`;
+          rows.push(`<tr><td>${dayLbl}</td><td>${role}</td><td class="num">${v > 0 ? `+` : ``}${v}</td></tr>`);
+        });
+        rows.push(`<tr style="background: var(--primary-container);"><td><strong>Today</strong></td><td><strong>Incoming</strong></td><td class="num">${incomingVal > 0 ? `+` : ``}${incomingVal}</td></tr>`);
+        tbody.innerHTML = rows.join(``);
+      }
+
+      // Render Oscillator SVG Chart (11 bars: Dropped t-10, 9 kept, Today Incoming + Rolling Oscillator Line)
+      const wrap = document.getElementById(`osc-chart-wrap`);
+      if (wrap) {
+        const all11 = [droppingVal, ...kept9, incomingVal];
+        const W = 640;
+        const H = 240;
+        const pad = { top: 22, right: 20, bottom: 26, left: 46 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxAbs = Math.max(800, ...all11.map(v => Math.abs(v))) * 1.15;
+        const yZero = pad.top + plotH / 2;
+        function yOf(v) { return yZero - (v / maxAbs) * (plotH / 2); }
+        function xOf(i) { return pad.left + ((i + 0.5) / all11.length) * plotW; }
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="10-day dropping numbers bar and oscillator chart">`;
+        // Gridlines
+        [-600, -300, 0, 300, 600].forEach(val => {
+          const y = yOf(val).toFixed(1);
+          const isZero = val === 0;
+          svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="${isZero ? `var(--on-surface)` : `var(--outline-variant)`}" stroke-width="${isZero ? 1.2 : 1}" />`;
+          svg += `<text x="${pad.left - 6}" y="${parseFloat(y) + 3}" text-anchor="end" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--on-surface-variant)">${val > 0 ? `+` : ``}${val}</text>`;
+        });
+
+        const barW = (plotW / all11.length) * 0.58;
+        all11.forEach((v, i) => {
+          const cx = xOf(i);
+          const yVal = yOf(v);
+          const top = Math.min(yVal, yZero);
+          const h = Math.max(Math.abs(yVal - yZero), 2);
+          let fill = v >= 0 ? `var(--data-2)` : `var(--data-context)`;
+          let stroke = `none`;
+          if (i === 0) {
+            fill = `var(--data-4)`; // Dropped
+            stroke = `var(--on-surface)`;
+          } else if (i === all11.length - 1) {
+            fill = v >= 0 ? `var(--data-2)` : `var(--data-1)`;
+            stroke = `var(--on-surface)`;
+          }
+          svg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${stroke === `none` ? 0 : 1.5}" />`;
+
+          const lbl = i === 0 ? `t-10` : i === all11.length - 1 ? `Today` : `t-${10 - i}`;
+          svg += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="${i === 0 || i === all11.length - 1 ? 700 : 500}" fill="var(--on-surface-variant)">${lbl}</text>`;
+        });
+
+        // Legend direct labels
+        svg += `<text x="${xOf(0).toFixed(1)}" y="${pad.top - 6}" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--warning)">DROPPED (${droppingVal})</text>`;
+        svg += `<text x="${xOf(10).toFixed(1)}" y="${pad.top - 6}" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--primary)">TODAY (${incomingVal > 0 ? `+` : ``}${incomingVal})</text>`;
+
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+      }
+    }
+
+    // =========================================================================
+    // 9. BREADTH & SENTIMENT SUB-CHARTS
+    // =========================================================================
+    function renderBreadthCharts() {
+      // 9A. McClellan Summation Index ($NYSI)
+      const nysiEl = document.getElementById(`chart-nysi`);
+      if (nysiEl) {
+        const series = [310, 240, 150, 45, -60, -110, -85, -15, 75, 165, 240, 310, 365, 412];
+        nysiEl.innerHTML = buildSimpleSeriesSVG(series, {
+          min: -200, max: 500, zeroLine: true, color: `var(--data-2)`, endLabel: `+412`,
+          zones: [{ y1: -200, y2: 0, fill: `var(--primary-container)` }]
+        });
+      }
+
+      // 9B. 52-Week New Highs / New Lows
+      const nhnlEl = document.getElementById(`chart-nhnl`);
+      const nhnlCap = document.getElementById(`nhnl-caption`);
+      if (nhnlEl) {
+        let highs = [48, 52, 64, 58, 72, 85, 96, 108, 118, 129, 136, 142];
+        let lows = [82, 74, 65, 71, 58, 49, 44, 41, 39, 40, 37, 38];
+        let idxLine = [5650, 5690, 5740, 5710, 5800, 5850, 5890, 5920, 5960, 5995, 6020, 6042];
+        let note = `Current Tape: New Highs expanding (142) while New Lows contract (38), validating index strength.`;
+
+        if (appState.nhnlMode === `posdiv`) {
+          highs = [42, 35, 28, 22, 18, 24, 31, 38, 46, 58, 72, 88];
+          lows = [95, 130, 185, 240, 210, 165, 135, 105, 82, 62, 48, 34];
+          idxLine = [5880, 5810, 5720, 5640, 5690, 5620, 5580, 5650, 5720, 5790, 5860, 5910];
+          note = `Positive Divergence Case: Index makes a lower low in week 7 while 52-week New Lows shrink from 240 to 135—showing sellers have exhausted downside participation.`;
+        } else if (appState.nhnlMode === `fail`) {
+          highs = [135, 152, 168, 158, 142, 128, 116, 104, 92, 84, 76, 68];
+          lows = [22, 24, 28, 31, 38, 44, 52, 61, 68, 74, 82, 91];
+          idxLine = [5780, 5830, 5890, 5870, 5920, 5960, 5990, 6025, 6040, 6055, 6065, 6040];
+          note = `Failing Rally Case: Index grinds to new highs while 52-week New Highs shrink from 168 down to 68—warning of a narrow, fragile advance.`;
+        }
+
+        if (nhnlCap) nhnlCap.textContent = note;
+
+        const W = 480, H = 200;
+        const pad = { top: 18, right: 48, bottom: 22, left: 34 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+        const maxHL = Math.max(...highs, ...lows, 180) * 1.1;
+        const xOf = (i) => pad.left + (i / (highs.length - 1)) * plotW;
+        const yOf = (v) => pad.top + ((maxHL - v) / maxHL) * plotH;
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="New Highs and New Lows chart">`;
+        [0, 80, 160].forEach(g => {
+          const y = yOf(g).toFixed(1);
+          svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--outline-variant)" stroke-width="1" />`;
+          svg += `<text x="${pad.left - 5}" y="${parseFloat(y) + 3}" text-anchor="end" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">${g}</text>`;
+        });
+
+        // Index context line
+        const iMin = Math.min(...idxLine) * 0.995;
+        const iMax = Math.max(...idxLine) * 1.005;
+        const yIdx = (v) => pad.top + ((iMax - v) / (iMax - iMin)) * plotH;
+        const idxPath = idxLine.map((v, i) => `${i === 0 ? `M` : `L`}${xOf(i).toFixed(1)},${yIdx(v).toFixed(1)}`).join(` `);
+        svg += `<path d="${idxPath}" fill="none" stroke="var(--data-context)" stroke-width="1.8" stroke-dasharray="4 3" />`;
+
+        const hiPath = highs.map((v, i) => `${i === 0 ? `M` : `L`}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(` `);
+        const loPath = lows.map((v, i) => `${i === 0 ? `M` : `L`}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(` `);
+        svg += `<path d="${hiPath}" fill="none" stroke="var(--data-2)" stroke-width="2.4" />`;
+        svg += `<path d="${loPath}" fill="none" stroke="var(--data-1)" stroke-width="2.4" />`;
+
+        const lastI = highs.length - 1;
+        svg += `<text x="${xOf(lastI) + 5}" y="${yOf(highs[lastI]) + 3}" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--secondary)">NH ${highs[lastI]}</text>`;
+        svg += `<text x="${xOf(lastI) + 5}" y="${yOf(lows[lastI]) + 3}" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--primary)">NL ${lows[lastI]}</text>`;
+        svg += `<text x="${pad.left + 4}" y="${pad.top + 10}" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--on-surface-variant)">Dashed gray: Index price context</text>`;
+        svg += `</svg>`;
+        nhnlEl.innerHTML = svg;
+      }
+
+      // 9C. Mamis Volume Ratio & Cumulative A/D
+      const mamisEl = document.getElementById(`chart-mamis`);
+      if (mamisEl) {
+        const volRatio = [0.85, 0.92, 1.05, 1.18, 1.32, 1.24, 1.15, 1.28, 1.39, 1.44, 1.41, 1.48];
+        mamisEl.innerHTML = buildSimpleSeriesSVG(volRatio, {
+          min: 0.6, max: 1.8, refLine: 1.0, refLabel: `1.0× Parity`, color: `var(--data-3)`, endLabel: `1.48×`
+        });
+      }
+
+      // 9D. IWM-to-QQQ Ratio
+      const ratioEl = document.getElementById(`chart-iwmqqq`);
+      if (ratioEl) {
+        const ratio = [0.478, 0.471, 0.465, 0.459, 0.454, 0.458, 0.461, 0.456, 0.459, 0.462, 0.458, 0.460];
+        ratioEl.innerHTML = buildSimpleSeriesSVG(ratio, {
+          min: 0.445, max: 0.485, refLine: 0.465, refLabel: `Shelf 0.465`, color: `var(--data-1)`, endLabel: `0.460`
+        });
+      }
+
+      // 9E. Sentiment Trio
+      const deltaEl = document.getElementById(`chart-delta`);
+      if (deltaEl) {
+        deltaEl.innerHTML = buildSimpleSeriesSVG([44, 38, 42, 49, 54, 52, 57, 60, 62.4], {
+          min: 25, max: 80, refLine: 70, refLabel: `70% Bull Extreme`, color: `var(--data-2)`, endLabel: `62.4%`, height: 145
+        });
+      }
+      const insEl = document.getElementById(`chart-insider`);
+      if (insEl) {
+        insEl.innerHTML = buildSimpleSeriesSVG([12.4, 13.8, 14.5, 15.8, 16.2, 16.0, 16.9, 16.5, 16.8], {
+          min: 8, max: 24, refLine: 20, refLabel: `20:1 Sell Caution`, color: `var(--data-3)`, endLabel: `16.8:1`, height: 145
+        });
+      }
+      const citiEl = document.getElementById(`chart-citi`);
+      if (citiEl) {
+        citiEl.innerHTML = buildSimpleSeriesSVG([0.04, 0.12, 0.18, 0.24, 0.27, 0.26, 0.30, 0.32, 0.34], {
+          min: -0.25, max: 0.50, refLine: 0.41, refLabel: `+0.41 Euphoria`, color: `var(--data-1)`, endLabel: `+0.34`, height: 145
+        });
+      }
+    }
+
+    function buildSimpleSeriesSVG(values, opts) {
+      const W = 480;
+      const H = opts.height || 200;
+      const pad = { top: 18, right: 54, bottom: 20, left: 38 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const min = opts.min;
+      const max = opts.max;
+      const xOf = (i) => pad.left + (i / (values.length - 1)) * plotW;
+      const yOf = (v) => pad.top + ((max - v) / (max - min)) * plotH;
+
+      let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Breadth indicator line chart">`;
+
+      if (opts.zones) {
+        opts.zones.forEach(z => {
+          const y1 = yOf(z.y2);
+          const y2 = yOf(z.y1);
+          svg += `<rect x="${pad.left}" y="${y1.toFixed(1)}" width="${plotW}" height="${Math.max(y2 - y1, 2).toFixed(1)}" fill="${z.fill}" fill-opacity="0.45" />`;
+        });
+      }
+
+      // Gridlines
+      [0, 0.5, 1].forEach(frac => {
+        const val = min + frac * (max - min);
+        const y = yOf(val).toFixed(1);
+        svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--outline-variant)" stroke-width="1" />`;
+        svg += `<text x="${pad.left - 5}" y="${parseFloat(y) + 3}" text-anchor="end" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">${Number.isInteger(val) ? val : val.toFixed(2)}</text>`;
+      });
+
+      if (opts.zeroLine) {
+        const y0 = yOf(0).toFixed(1);
+        svg += `<line x1="${pad.left}" y1="${y0}" x2="${W - pad.right}" y2="${y0}" stroke="var(--on-surface)" stroke-width="1.2" />`;
+      }
+
+      if (typeof opts.refLine === `number`) {
+        const yr = yOf(opts.refLine).toFixed(1);
+        svg += `<line x1="${pad.left}" y1="${yr}" x2="${W - pad.right}" y2="${yr}" stroke="var(--primary)" stroke-width="1.4" stroke-dasharray="5 3" />`;
+        svg += `<text x="${pad.left + 4}" y="${parseFloat(yr) - 4}" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--primary)">${opts.refLabel}</text>`;
+      }
+
+      const path = values.map((v, i) => `${i === 0 ? `M` : `L`}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(` `);
+      svg += `<path d="${path}" fill="none" stroke="${opts.color}" stroke-width="2.4" />`;
+
+      const lx = xOf(values.length - 1);
+      const ly = yOf(values[values.length - 1]);
+      svg += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.5" fill="${opts.color}" />`;
+      svg += `<text x="${(lx + 6).toFixed(1)}" y="${(ly + 3).toFixed(1)}" font-family="var(--font-label)" font-size="10.5" font-weight="700" fill="var(--on-surface)">${opts.endLabel}</text>`;
+      svg += `</svg>`;
+      return svg;
+    }
+
+    // =========================================================================
+    // 10. PATTERN LEXICON SCHEMATICS
+    // =========================================================================
+    function buildPatternIconSVG(id) {
+      const shapes = {
+        'Head and Shoulders': `<polyline points="8,40 20,24 28,36 38,10 48,36 56,24 68,42" fill="none" stroke="var(--data-1)" stroke-width="2"/><line x1="8" y1="36" x2="68" y2="36" stroke="var(--on-surface)" stroke-width="1.5" stroke-dasharray="3 2"/>`,
+        'Double Top / Bottom': `<polyline points="8,42 24,14 38,32 52,14 68,42" fill="none" stroke="var(--data-3)" stroke-width="2"/><line x1="14" y1="14" x2="62" y2="14" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="3 2"/>`,
+        'Triangles': `<polyline points="10,14 66,26 10,38" fill="none" stroke="var(--data-3)" stroke-width="1.8"/><polyline points="12,34 24,18 36,31 48,22 60,26" fill="none" stroke="var(--data-2)" stroke-width="1.8"/>`,
+        'Flags': `<polyline points="10,42 26,14 38,20 48,16 64,22" fill="none" stroke="var(--data-2)" stroke-width="2"/><line x1="24" y1="12" x2="62" y2="18" stroke="var(--on-surface)" stroke-width="1.4"/><line x1="24" y1="22" x2="62" y2="28" stroke="var(--on-surface)" stroke-width="1.4"/>`,
+        'Cup and Handle': `<path d="M10,16 Q32,46 52,16 Q58,25 66,16" fill="none" stroke="var(--data-2)" stroke-width="2.2"/><line x1="8" y1="16" x2="68" y2="16" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 2"/>`,
+        'Price Channels': `<line x1="8" y1="34" x2="68" y2="10" stroke="var(--data-3)" stroke-width="1.8"/><line x1="8" y1="46" x2="68" y2="22" stroke="var(--data-3)" stroke-width="1.8"/><polyline points="12,42 26,30 38,34 52,20 64,22" fill="none" stroke="var(--on-surface)" stroke-width="1.5"/>`,
+        'Trendline': `<line x1="8" y1="42" x2="68" y2="12" stroke="var(--on-surface)" stroke-width="2.2"/><polyline points="12,38 24,26 32,30 48,18 64,14" fill="none" stroke="var(--data-2)" stroke-width="1.5"/>`,
+        'Horizontal Zone': `<rect x="8" y="18" width="60" height="14" fill="var(--primary-container)"/><line x1="8" y1="18" x2="68" y2="18" stroke="var(--primary)" stroke-width="1.2" stroke-dasharray="3 2"/><polyline points="10,40 28,25 46,28 66,12" fill="none" stroke="var(--on-surface)" stroke-width="1.6"/>`,
+        'Shelf': `<rect x="30" y="14" width="36" height="12" fill="var(--surface-container)" stroke="var(--secondary)" stroke-width="1.2"/><polyline points="10,42 30,20 42,22 52,18 64,20" fill="none" stroke="var(--on-surface)" stroke-width="1.8"/>`,
+        'Regime Start': `<line x1="34" y1="6" x2="34" y2="46" stroke="var(--data-4)" stroke-width="1.8" stroke-dasharray="4 2"/><polyline points="8,36 22,38 34,34 50,18 68,12" fill="none" stroke="var(--data-2)" stroke-width="2"/>`,
+        'Threat Line': `<line x1="8" y1="30" x2="68" y2="24" stroke="var(--primary)" stroke-width="2.2" stroke-dasharray="5 3"/><polyline points="10,16 28,24 46,20 64,26" fill="none" stroke="var(--on-surface)" stroke-width="1.6"/>`
+      };
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 52" aria-hidden="true">${shapes[id] || ``}</svg>`;
+    }
+
+    function renderLexicon() {
+      const grid = document.getElementById(`lexicon-grid`);
+      if (!grid) return;
+      grid.innerHTML = PATTERNS.map(p => `
+        <div class="lexicon-item">
+          <div class="lexicon-icon">${buildPatternIconSVG(p.id)}</div>
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+              <button type="button" class="pattern-link-btn" onclick="jumpToPatternFilter('${p.id}')">${p.id}</button>
+              <span class="card-ticker-kicker">${p.bias}</span>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">${p.desc}</p>
+          </div>
+        </div>
+      `).join(``);
+    }
+
+    // =========================================================================
+    // 11. HOISTED EVENT HANDLERS (onclick / onchange / oninput)
+    // =========================================================================
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      const tabs = [`daily-candles`, `daily-tech`, `weekly-tech`];
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) {
+          const isAct = t === mode;
+          el.classList.toggle(`active`, isAct);
+          el.setAttribute(`aria-selected`, isAct ? `true` : `false`);
+        }
+      });
+      renderInspector();
+      renderGallery();
+      persistState();
+    }
+
+    function selectInstrument(ticker) {
+      appState.selectedTicker = ticker;
+      appState.activeHoverBar = null;
+      renderInspector();
+      renderGallery();
+      persistState();
+      const insp = document.getElementById(`inspector-section`);
+      if (insp) insp.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function toggleWatchlist(ticker) {
+      const idx = appState.watchlist.indexOf(ticker);
+      if (idx >= 0) appState.watchlist.splice(idx, 1);
+      else appState.watchlist.push(ticker);
+      renderInspector();
+      renderFilterBars();
+      renderGallery();
+      persistState();
+    }
+
+    function toggleWatchlistFromInspector() {
+      toggleWatchlist(appState.selectedTicker);
+    }
+
+    function toggleOverlayLayer(key, checked) {
+      appState.layers[key] = Boolean(checked);
+      renderInspector();
+      renderGallery();
+      persistState();
+    }
+
+    function setSearchQuery(val) {
+      appState.searchQuery = val;
+      renderGallery();
+      persistState();
+    }
+
+    function setBiasFilter(val) {
+      appState.activeBias = val;
+      renderGallery();
+      persistState();
+    }
+
+    function setCategoryFilter(cat) {
+      appState.activeCategory = cat;
+      renderFilterBars();
+      renderGallery();
+      persistState();
+    }
+
+    function setPatternFilter(pat) {
+      appState.activePattern = pat;
+      renderFilterBars();
+      renderGallery();
+      persistState();
+    }
+
+    function jumpToPatternFilter(pat) {
+      appState.activePattern = pat;
+      appState.activeCategory = `All`;
+      renderFilterBars();
+      renderGallery();
+      persistState();
+      const sec = document.getElementById(`gallery-section`);
+      if (sec) sec.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function resetGalleryFilters() {
+      appState.searchQuery = ``;
+      appState.activeCategory = `All`;
+      appState.activePattern = `All`;
+      appState.activeBias = `all`;
+      const sInput = document.getElementById(`gallery-search`);
+      if (sInput) sInput.value = ``;
+      const bSelect = document.getElementById(`bias-select`);
+      if (bSelect) bSelect.value = `all`;
+      renderFilterBars();
+      renderGallery();
+      persistState();
+    }
+
+    function applyOscScenario(key) {
+      const sc = OSC_SCENARIOS[key];
+      if (!sc) return;
+      appState.oscScenario = key;
+      appState.oscTodayAD = sc.today;
+      const sl = document.getElementById(`osc-today-slider`);
+      const num = document.getElementById(`osc-today-number`);
+      if (sl) sl.value = sc.today;
+      if (num) num.value = sc.today;
+      renderOscillatorDesk();
+      persistState();
+    }
+
+    function syncOscFromSlider(val) {
+      const parsed = Math.max(-1500, Math.min(1500, parseInt(val, 10) || 0));
+      appState.oscTodayAD = parsed;
+      const num = document.getElementById(`osc-today-number`);
+      if (num) num.value = parsed;
+      renderOscillatorDesk();
+      persistState();
+    }
+
+    function syncOscFromNumber(val) {
+      const parsed = Math.max(-1500, Math.min(1500, parseInt(val, 10) || 0));
+      appState.oscTodayAD = parsed;
+      const sl = document.getElementById(`osc-today-slider`);
+      if (sl) sl.value = parsed;
+      renderOscillatorDesk();
+      persistState();
+    }
+
+    function setNhNlMode(mode) {
+      appState.nhnlMode = mode;
+      [`current`, `posdiv`, `fail`].forEach(m => {
+        const b = document.getElementById(`nhnl-btn-${m}`);
+        if (b) b.classList.toggle(`active`, m === mode);
+      });
+      renderBreadthCharts();
+      persistState();
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION
+    // =========================================================================
+    async function initDashboard() {
+      await loadSavedState();
+
+      // Sync UI inputs from state
+      const sInput = document.getElementById(`gallery-search`);
+      if (sInput) sInput.value = appState.searchQuery;
+      const bSelect = document.getElementById(`bias-select`);
+      if (bSelect) bSelect.value = appState.activeBias;
+
+      [`trendlines`, `zones`, `threats`, `patterns`, `mas`].forEach(key => {
+        const chk = document.getElementById(`toggle-${key}`);
+        if (chk) chk.checked = Boolean(appState.layers[key]);
+      });
+
+      const sl = document.getElementById(`osc-today-slider`);
+      const num = document.getElementById(`osc-today-number`);
+      if (sl) sl.value = appState.oscTodayAD;
+      if (num) num.value = appState.oscTodayAD;
+
+      setViewMode(appState.viewMode);
+      setNhNlMode(appState.nhnlMode);
+      renderFilterBars();
+      renderInspector();
+      renderGallery();
+      renderOscillatorDesk();
+      renderBreadthCharts();
+      renderLexicon();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>
