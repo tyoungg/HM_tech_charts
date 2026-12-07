@@ -7,6 +7,10 @@ An interactive, modular **Streamlit** dashboard for technical stock analysis ins
 ## 🌟 Key Features
 
 * **Full Stock Name Resolution**: Automatically resolves ticker symbols to their full corporate or ETF names (e.g., `SPDR S&P 500 ETF Trust (SPY)`, `Apple Inc. (AAPL)`, `Invesco QQQ Trust (QQQ)`).
+* **Beginner's Step-by-Step Guide (`📖 User Guide & Quick Start`)**:
+  * First-thing-you-see landing view in the left sidebar menu.
+  * Clear visual breakdown dividing the screen into **1. The Control Desk (Left Panel)** and **2. The Display Window (Right Screen)**.
+  * Plain-English 4-step walkthrough explaining ticker lookups, chart controls, pattern markers, and subplots.
 * **Live Ticker Lookup & List Uploads**:
   * Direct live market lookup via `yfinance` with flexible date ranges (3M, 6M, 1Y, 2Y, 5Y).
   * Upload custom stock symbol lists (`.csv`, `.txt`) or paste raw ticker lists directly.
