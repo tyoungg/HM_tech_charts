@@ -237,8 +237,7 @@ else:
         
         if uploaded_file is not None:
             content = uploaded_file.read().decode('utf-8')
-            tickers = [t.strip().upper() for t in content.replace(',', '
-').splitlines() if t.strip()]
+            tickers = [t.strip().upper() for t in content.replace(',', '').splitlines() if t.strip()]
             tickers = list(dict.fromkeys(tickers))
             if tickers:
                 selected_ticker = st.sidebar.selectbox("Select Ticker from Uploaded File", tickers)
