@@ -196,7 +196,7 @@ elif nav_choice == "📊 Interactive Stock Charting Studio":
             df_stock = get_sample_ohlcv(num_days, "SPY")
 
     elif data_source == "Paste Stock Symbols":
-        pasted_text = st.sidebar.text_area("Paste Tickers (comma or newline separated)", value="SPY, QQQ, AAPL, NVDA", height=80)
+        pasted_text = st.sidebar.text_area("Paste Tickers (comma or newline separated)", value="IBM,INDA,EUA ,EWW ,EWG ,ECH ,EWL ,EWS , EWC, GREK,EWU", height=80)
         timeframe = st.sidebar.selectbox("Timeframe", ["3 Months", "6 Months", "1 Year"], index=2)
         num_days = {"3 Months": 65, "6 Months": 125, "1 Year": 250}[timeframe]
         clean_pasted = pasted_text.replace(',', '\n')
