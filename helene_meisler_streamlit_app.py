@@ -11,7 +11,7 @@ from scipy.signal import find_peaks
 
 # --- PAGE CONFIGURATION ---
 st.set_page_config(
-    page_title="Helene Meisler Technical Stock Studio",
+    page_title="HM Technical Stock Studio",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded"
